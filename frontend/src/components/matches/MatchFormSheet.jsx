@@ -77,7 +77,7 @@ export default function MatchFormSheet({ open, onClose, onSubmit }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end justify-center"
+          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-end justify-center"
           onClick={onClose}
         >
           <motion.div
@@ -86,21 +86,20 @@ export default function MatchFormSheet({ open, onClose, onSubmit }) {
             exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 360, damping: 32 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[430px] max-h-[88dvh] rounded-t-3xl bg-ksc-navy border-t border-slate-700/80 p-5 flex flex-col gap-3.5"
+            className="w-full max-w-[430px] max-h-[88dvh] rounded-t-3xl bg-white border-t border-slate-200 p-5 flex flex-col gap-3.5 shadow-2xl"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-white">Schedule Match</h3>
+              <h3 className="text-base font-bold text-slate-900">Schedule Match</h3>
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[40px] min-w-[40px] rounded-xl bg-slate-800 flex items-center justify-center text-slate-300"
+                className="min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 flex items-center justify-center text-slate-600"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto space-y-3 pr-1">
-              {/* Match Type Selector */}
               <div className="grid grid-cols-3 gap-2">
                 {['Internal', 'Inbound', 'Outbound'].map((type) => (
                   <button
@@ -113,8 +112,8 @@ export default function MatchFormSheet({ open, onClose, onSubmit }) {
                     }}
                     className={`min-h-[40px] rounded-xl text-xs font-bold border ${
                       matchType === type
-                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                        : 'bg-slate-900 text-slate-400 border-slate-800'
+                        ? 'bg-slate-900 text-white border-slate-900'
+                        : 'bg-slate-50 text-slate-600 border-slate-200'
                     }`}
                   >
                     {type}
@@ -124,12 +123,12 @@ export default function MatchFormSheet({ open, onClose, onSubmit }) {
 
               {matchType === 'Internal' ? (
                 <div>
-                  <label className="text-xs text-slate-300 font-medium">Series *</label>
+                  <label className="text-xs text-slate-700 font-semibold">Series *</label>
                   <select
                     required
                     value={seriesId}
                     onChange={(e) => setSeriesId(e.target.value)}
-                    className="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white"
+                    className="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900"
                   >
                     {seriesList.map((s) => (
                       <option key={s._id} value={s._id}>
@@ -140,12 +139,12 @@ export default function MatchFormSheet({ open, onClose, onSubmit }) {
                 </div>
               ) : (
                 <div>
-                  <label className="text-xs text-slate-300 font-medium">Opponent Team *</label>
+                  <label className="text-xs text-slate-700 font-semibold">Opponent Team *</label>
                   <select
                     required
                     value={opponentId}
                     onChange={(e) => setOpponentId(e.target.value)}
-                    className="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white"
+                    className="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900"
                   >
                     {opponents.map((o) => (
                       <option key={o._id} value={o._id}>
@@ -158,59 +157,59 @@ export default function MatchFormSheet({ open, onClose, onSubmit }) {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs text-slate-300 font-medium">Venue *</label>
+                  <label className="text-xs text-slate-700 font-semibold">Venue *</label>
                   <input
                     type="text"
                     required
                     value={venue}
                     onChange={(e) => setVenue(e.target.value)}
                     placeholder="Ground name"
-                    className="mt-1 w-full min-h-[44px] px-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                    className="mt-1 w-full min-h-[44px] px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900"
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-slate-300 font-medium">Overs</label>
+                  <label className="text-xs text-slate-700 font-semibold">Overs</label>
                   <input
                     type="number"
                     min="1"
                     max="50"
                     value={overs}
                     onChange={(e) => setOvers(Number(e.target.value))}
-                    className="mt-1 w-full min-h-[44px] px-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                    className="mt-1 w-full min-h-[44px] px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900"
                   />
                 </div>
               </div>
 
               {matchType === 'Outbound' && (
                 <div>
-                  <label className="text-xs text-slate-300 font-medium">External Location</label>
+                  <label className="text-xs text-slate-700 font-semibold">External Location</label>
                   <input
                     type="text"
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
                     placeholder="City / Area"
-                    className="mt-1 w-full min-h-[44px] px-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                    className="mt-1 w-full min-h-[44px] px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900"
                   />
                 </div>
               )}
 
               <div>
-                <label className="text-xs text-slate-300 font-medium">Date &amp; Time *</label>
+                <label className="text-xs text-slate-700 font-semibold">Date &amp; Time *</label>
                 <input
                   type="datetime-local"
                   required
                   value={matchDate}
                   onChange={(e) => setMatchDate(e.target.value)}
-                  className="mt-1 w-full min-h-[44px] px-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                  className="mt-1 w-full min-h-[44px] px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900"
                 />
               </div>
 
               {matchType !== 'Internal' && (
                 <div className="space-y-1.5">
-                  <label className="text-xs text-slate-300 font-medium">
+                  <label className="text-xs text-slate-700 font-semibold">
                     KSC Playing XI ({kscSquadIds.size} selected)
                   </label>
-                  <div className="max-h-36 overflow-y-auto space-y-1.5 rounded-xl bg-slate-900/70 p-2 border border-slate-800">
+                  <div className="max-h-36 overflow-y-auto space-y-1.5 rounded-xl bg-slate-50 p-2 border border-slate-200">
                     {players.map((pl) => {
                       const picked = kscSquadIds.has(pl._id);
                       return (
@@ -219,7 +218,7 @@ export default function MatchFormSheet({ open, onClose, onSubmit }) {
                           type="button"
                           onClick={() => toggleSquadPlayer(pl._id)}
                           className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs ${
-                            picked ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-300'
+                            picked ? 'bg-emerald-50 text-emerald-800 font-semibold' : 'text-slate-700'
                           }`}
                         >
                           <span>{pl.playerName}</span>
@@ -232,7 +231,7 @@ export default function MatchFormSheet({ open, onClose, onSubmit }) {
               )}
 
               {error && (
-                <p className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3 py-2">
+                <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
                   {error}
                 </p>
               )}
@@ -240,7 +239,7 @@ export default function MatchFormSheet({ open, onClose, onSubmit }) {
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full min-h-[48px] rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm"
+                className="w-full min-h-[48px] rounded-xl bg-slate-900 text-white font-bold text-sm"
               >
                 {saving ? 'Scheduling...' : 'Create Match'}
               </button>

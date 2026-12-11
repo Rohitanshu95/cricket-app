@@ -63,7 +63,7 @@ export default function TeamDivisionPage() {
   if (loading || !series) {
     return (
       <MobilePage>
-        <div className="h-44 rounded-2xl bg-slate-900/70 animate-pulse" />
+        <div className="h-44 rounded-2xl bg-slate-200/70 animate-pulse" />
       </MobilePage>
     );
   }
@@ -77,7 +77,7 @@ export default function TeamDivisionPage() {
         <button
           type="button"
           onClick={() => navigate(`/series/${id}`)}
-          className="min-h-[40px] px-3 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-300 flex items-center gap-1.5"
+          className="min-h-[40px] px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shadow-sm"
         >
           <ArrowLeft className="h-4 w-4" />
           Back
@@ -87,10 +87,10 @@ export default function TeamDivisionPage() {
           <button
             type="button"
             onClick={handleToggleLock}
-            className={`min-h-[40px] px-3 rounded-xl border text-xs font-bold flex items-center gap-1.5 ${
+            className={`min-h-[40px] px-3 rounded-xl border text-xs font-bold flex items-center gap-1.5 shadow-sm ${
               series.teamsLocked
-                ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                : 'bg-slate-900 text-slate-200 border-slate-700'
+                ? 'bg-amber-50 text-amber-700 border-amber-200'
+                : 'bg-white text-slate-800 border-slate-300'
             }`}
           >
             {series.teamsLocked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
@@ -106,16 +106,16 @@ export default function TeamDivisionPage() {
             whileTap={{ scale: 0.96 }}
             disabled={busy}
             onClick={() => handleGenerate('random')}
-            className="min-h-[46px] rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white flex items-center justify-center gap-1.5"
+            className="min-h-[46px] rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800 flex items-center justify-center gap-1.5 shadow-sm"
           >
-            <Shuffle className="h-4 w-4 text-emerald-400" />
+            <Shuffle className="h-4 w-4 text-emerald-700" />
             Random Divide
           </motion.button>
           <motion.button
             whileTap={{ scale: 0.96 }}
             disabled={busy}
             onClick={() => handleGenerate('balanced')}
-            className="min-h-[46px] rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold flex items-center justify-center gap-1.5"
+            className="min-h-[46px] rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm"
           >
             <Scale className="h-4 w-4" />
             Balanced Divide
@@ -124,7 +124,7 @@ export default function TeamDivisionPage() {
       )}
 
       {/* Segmented Team A / Team B Toggle */}
-      <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-900 border border-slate-800">
+      <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 border border-slate-200">
         {['Team A', 'Team B'].map((tab) => {
           const active = activeTab === tab;
           const count = teams.find((t) => t.teamName === tab)?.players?.length || 0;
@@ -139,10 +139,10 @@ export default function TeamDivisionPage() {
                 <motion.span
                   layoutId="team-division-pill"
                   transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 rounded-xl bg-emerald-500/20 border border-emerald-500/40 -z-10"
+                  className="absolute inset-0 rounded-xl bg-white border border-slate-200 shadow-sm -z-10"
                 />
               )}
-              <span className={active ? 'text-emerald-300' : 'text-slate-400'}>
+              <span className={active ? 'text-slate-900' : 'text-slate-500'}>
                 {tab} ({count})
               </span>
             </button>
@@ -153,7 +153,7 @@ export default function TeamDivisionPage() {
       {/* Animated Squad List */}
       <AnimatePresence mode="popLayout">
         {players.length === 0 ? (
-          <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-6 text-center text-xs text-slate-400">
+          <div className="rounded-2xl bg-white border border-slate-200 p-6 text-center text-xs text-slate-500 shadow-sm">
             No players assigned to {activeTab} yet.
           </div>
         ) : (
@@ -166,18 +166,18 @@ export default function TeamDivisionPage() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.94 }}
                 transition={{ duration: 0.2 }}
-                className="flex items-center justify-between rounded-2xl bg-slate-900/90 border border-slate-800 p-3"
+                className="flex items-center justify-between rounded-2xl bg-white border border-slate-200 p-3 shadow-sm"
               >
                 <div>
-                  <p className="text-sm font-bold text-white">{pl.playerName}</p>
-                  <p className="text-[11px] text-slate-400">{pl.playingRole}</p>
+                  <p className="text-sm font-bold text-slate-900">{pl.playerName}</p>
+                  <p className="text-[11px] text-slate-500">{pl.playingRole}</p>
                 </div>
 
                 {isAdmin && !series.teamsLocked && (
                   <button
                     type="button"
                     onClick={() => handleSwap(pl._id)}
-                    className="min-h-[38px] px-3 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-semibold text-emerald-300 flex items-center gap-1 active:scale-95"
+                    className="min-h-[38px] px-3 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-800 flex items-center gap-1 active:scale-95"
                   >
                     <ArrowLeftRight className="h-3.5 w-3.5" />
                     Move to {activeTab === 'Team A' ? 'B' : 'A'}

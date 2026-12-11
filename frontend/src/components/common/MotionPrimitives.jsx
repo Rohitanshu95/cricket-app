@@ -40,10 +40,10 @@ export const StaggerItem = ({ children, className = '' }) => (
 );
 
 export const LivePulseBadge = ({ label = 'LIVE' }) => (
-  <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/15 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-rose-400 border border-rose-500/30">
+  <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold tracking-wide text-rose-700 border border-rose-200">
     <span className="relative flex h-2 w-2">
       <span className="absolute inline-flex h-full w-full rounded-full bg-rose-400 animate-livePulse" />
-      <span className="relative inline-flex h-2 w-2 rounded-full bg-rose-500" />
+      <span className="relative inline-flex h-2 w-2 rounded-full bg-rose-600" />
     </span>
     {label}
   </span>

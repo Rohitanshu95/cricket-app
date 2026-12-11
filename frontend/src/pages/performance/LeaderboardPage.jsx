@@ -70,20 +70,20 @@ export default function LeaderboardPage() {
     <MobilePage className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-bold text-white">Leaderboard</h2>
-          <p className="text-xs text-slate-400">Rankings across KSC matches</p>
+          <h2 className="text-lg font-bold text-slate-900">Leaderboard</h2>
+          <p className="text-xs text-slate-500">Rankings across KSC matches</p>
         </div>
         <Link
           to="/team-comparison"
-          className="min-h-[36px] px-3 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-semibold text-emerald-300 flex items-center gap-1"
+          className="min-h-[36px] px-3 rounded-xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-800 flex items-center gap-1 shadow-sm"
         >
-          <Award className="h-3.5 w-3.5" />
+          <Award className="h-3.5 w-3.5 text-emerald-700" />
           A vs B
         </Link>
       </div>
 
       {/* Period Segmented Tabs */}
-      <div className="grid grid-cols-4 p-1 rounded-2xl bg-slate-900 border border-slate-800">
+      <div className="grid grid-cols-4 p-1 rounded-2xl bg-slate-100 border border-slate-200">
         {PERIODS.map((p) => {
           const active = period === p.id;
           return (
@@ -97,10 +97,10 @@ export default function LeaderboardPage() {
                 <motion.span
                   layoutId="lb-period-pill"
                   transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 rounded-xl bg-emerald-500/20 border border-emerald-500/40 -z-10"
+                  className="absolute inset-0 rounded-xl bg-white border border-slate-200 shadow-sm -z-10"
                 />
               )}
-              <span className={active ? 'text-emerald-300' : 'text-slate-400'}>{p.label}</span>
+              <span className={active ? 'text-slate-900' : 'text-slate-500'}>{p.label}</span>
             </button>
           );
         })}
@@ -110,7 +110,7 @@ export default function LeaderboardPage() {
         <select
           value={seriesId}
           onChange={(e) => setSeriesId(e.target.value)}
-          className="w-full min-h-[42px] px-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+          className="w-full min-h-[42px] px-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-900"
         >
           {seriesList.map((s) => (
             <option key={s._id} value={s._id}>
@@ -130,8 +130,8 @@ export default function LeaderboardPage() {
               onClick={() => setMatchType(mt)}
               className={`min-h-[32px] px-3 rounded-full text-[11px] font-semibold whitespace-nowrap border ${
                 matchType === mt
-                  ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
-                  : 'bg-slate-900 text-slate-400 border-slate-800'
+                  ? 'bg-slate-900 text-white border-slate-900'
+                  : 'bg-white text-slate-600 border-slate-200'
               }`}
             >
               {mt}
@@ -147,8 +147,8 @@ export default function LeaderboardPage() {
               onClick={() => setMetric(m.id)}
               className={`min-h-[32px] px-3 rounded-full text-[11px] font-semibold whitespace-nowrap border ${
                 metric === m.id
-                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                  : 'bg-slate-900 text-slate-400 border-slate-800'
+                  ? 'bg-emerald-700 text-white border-emerald-700'
+                  : 'bg-white text-slate-600 border-slate-200'
               }`}
             >
               {m.label}
@@ -161,11 +161,11 @@ export default function LeaderboardPage() {
       {loading ? (
         <div className="space-y-2.5">
           {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="h-16 rounded-2xl bg-slate-900/70 animate-pulse" />
+            <div key={n} className="h-16 rounded-2xl bg-slate-200/70 animate-pulse" />
           ))}
         </div>
       ) : rankings.length === 0 ? (
-        <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-6 text-center text-xs text-slate-400">
+        <div className="rounded-2xl bg-white border border-slate-200 p-6 text-center text-xs text-slate-500 shadow-sm">
           No completed match data for this filter yet.
         </div>
       ) : (
@@ -177,7 +177,7 @@ export default function LeaderboardPage() {
               <StaggerItem key={player.playerId}>
                 <Link
                   to={`/players/${player.playerId}`}
-                  className="block rounded-2xl bg-slate-900/90 border border-slate-800 p-3 space-y-2"
+                  className="block rounded-2xl bg-white border border-slate-200 p-3 space-y-2 shadow-sm"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
@@ -186,30 +186,30 @@ export default function LeaderboardPage() {
                           idx === 0
                             ? 'bg-amber-400 text-slate-950'
                             : idx === 1
-                              ? 'bg-slate-300 text-slate-950'
+                              ? 'bg-slate-300 text-slate-900'
                               : idx === 2
                                 ? 'bg-amber-700 text-white'
-                                : 'bg-slate-800 text-slate-400'
+                                : 'bg-slate-100 text-slate-600'
                         }`}
                       >
                         {idx < 3 ? <Trophy className="h-3.5 w-3.5" /> : idx + 1}
                       </span>
                       <div>
-                        <p className="text-xs font-bold text-white">{player.playerName}</p>
-                        <p className="text-[10px] text-slate-400">
+                        <p className="text-xs font-bold text-slate-900">{player.playerName}</p>
+                        <p className="text-[10px] text-slate-500">
                           {player.matchesPlayed} M • {player.playingRole}
                         </p>
                       </div>
                     </div>
-                    <span className="text-sm font-black text-emerald-400">{val}</span>
+                    <span className="text-sm font-black text-emerald-700">{val}</span>
                   </div>
 
-                  <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+                  <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${pct}%` }}
                       transition={{ duration: 0.5, ease: 'easeOut' }}
-                      className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-amber-400"
+                      className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-slate-900"
                     />
                   </div>
                 </Link>

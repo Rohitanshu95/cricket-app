@@ -50,14 +50,14 @@ export default function PlayerDirectoryPage() {
     <MobilePage className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-bold text-white">KSC Players</h2>
-          <p className="text-xs text-slate-400">{players.length} registered</p>
+          <h2 className="text-lg font-bold text-slate-900">KSC Players</h2>
+          <p className="text-xs text-slate-500">{players.length} registered</p>
         </div>
         {isAdmin && (
           <motion.button
             whileTap={{ scale: 0.95 }}
             onClick={() => setSheetOpen(true)}
-            className="min-h-[42px] px-3.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-500/20"
+            className="min-h-[42px] px-3.5 rounded-xl bg-slate-900 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm"
           >
             <Plus className="h-4 w-4" />
             Add Player
@@ -68,19 +68,19 @@ export default function PlayerDirectoryPage() {
       {/* Search & Status Toggle */}
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name or KSC ID..."
-            className="w-full min-h-[44px] pl-10 pr-3 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/60"
+            className="w-full min-h-[44px] pl-10 pr-3 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600"
           />
         </div>
         <button
           type="button"
           onClick={() => setStatusFilter((prev) => (prev === 'Active' ? 'All' : 'Active'))}
-          className="min-h-[44px] px-3 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-300 whitespace-nowrap"
+          className="min-h-[44px] px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 whitespace-nowrap shadow-sm"
         >
           {statusFilter === 'Active' ? 'Active' : 'All'}
         </button>
@@ -97,8 +97,8 @@ export default function PlayerDirectoryPage() {
               onClick={() => setRoleFilter(role)}
               className={`min-h-[36px] px-3.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-colors ${
                 active
-                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                  : 'bg-slate-900 text-slate-400 border-slate-800'
+                  ? 'bg-slate-900 text-white border-slate-900'
+                  : 'bg-white text-slate-600 border-slate-200'
               }`}
             >
               {role}
@@ -113,12 +113,12 @@ export default function PlayerDirectoryPage() {
           {[1, 2, 3, 4].map((n) => (
             <div
               key={n}
-              className="h-[72px] rounded-2xl bg-slate-900/70 border border-slate-800/80 animate-pulse"
+              className="h-[72px] rounded-2xl bg-slate-200/70 animate-pulse"
             />
           ))}
         </div>
       ) : players.length === 0 ? (
-        <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-6 text-center text-xs text-slate-400">
+        <div className="rounded-2xl bg-white border border-slate-200 p-6 text-center text-xs text-slate-500 shadow-sm">
           No players match your filter.
         </div>
       ) : (
@@ -127,42 +127,42 @@ export default function PlayerDirectoryPage() {
             <StaggerItem key={p._id}>
               <Link
                 to={`/players/${p._id}`}
-                className="flex items-center justify-between rounded-2xl bg-slate-900/90 border border-slate-800 p-3 active:bg-slate-800/70"
+                className="flex items-center justify-between rounded-2xl bg-white border border-slate-200 p-3 shadow-sm active:bg-slate-50"
               >
                 <div className="flex items-center gap-3">
                   {p.profilePhotoUrl ? (
                     <img
                       src={p.profilePhotoUrl}
                       alt={p.playerName}
-                      className="h-12 w-12 rounded-xl object-cover border border-slate-700"
+                      className="h-12 w-12 rounded-xl object-cover border border-slate-200"
                     />
                   ) : (
-                    <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-slate-800 to-slate-700 flex items-center justify-center font-bold text-emerald-400 text-sm">
+                    <div className="h-12 w-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-slate-800 text-sm">
                       {p.playerName.slice(0, 2).toUpperCase()}
                     </div>
                   )}
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <h3 className="text-sm font-bold text-white">{p.playerName}</h3>
+                      <h3 className="text-sm font-bold text-slate-900">{p.playerName}</h3>
                       {p.jerseyNumber !== null && (
-                        <span className="text-[11px] font-semibold text-amber-400">
+                        <span className="text-[11px] font-bold text-amber-700">
                           #{p.jerseyNumber}
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-2 mt-0.5 text-[11px] text-slate-400">
+                    <div className="flex items-center gap-2 mt-0.5 text-[11px] text-slate-500">
                       <span>{p.playingRole}</span>
                       <span>•</span>
                       <span>{p.playerCode}</span>
                       {p.status === 'Active' ? (
-                        <UserCheck className="h-3 w-3 text-emerald-400" />
+                        <UserCheck className="h-3 w-3 text-emerald-700" />
                       ) : (
-                        <UserX className="h-3 w-3 text-rose-400" />
+                        <UserX className="h-3 w-3 text-rose-600" />
                       )}
                     </div>
                   </div>
                 </div>
-                <ChevronRight className="h-4 w-4 text-slate-500" />
+                <ChevronRight className="h-4 w-4 text-slate-400" />
               </Link>
             </StaggerItem>
           ))}

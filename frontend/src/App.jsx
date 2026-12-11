@@ -184,74 +184,74 @@ function AnimatedRoutes() {
             <ProtectedRoute>
               <MobileShell>
                 <MobilePage className="space-y-3">
-                  <h2 className="text-lg font-bold text-white">More</h2>
+                  <h2 className="text-lg font-bold text-slate-900">More</h2>
                   <Link
                     to="/series"
-                    className="flex items-center justify-between rounded-2xl bg-slate-900/90 border border-slate-800 p-4 active:bg-slate-800/70"
+                    className="flex items-center justify-between rounded-2xl bg-white border border-slate-200 p-4 shadow-sm active:bg-slate-50"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                      <div className="h-10 w-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
                         <Trophy className="h-5 w-5" />
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-white">Series &amp; Team Division</p>
-                        <p className="text-[11px] text-slate-400">Manage series &amp; Team A / Team B</p>
+                        <p className="text-sm font-bold text-slate-900">Series &amp; Team Division</p>
+                        <p className="text-[11px] text-slate-500">Manage series &amp; Team A / Team B</p>
                       </div>
                     </div>
                   </Link>
                   <Link
                     to="/opponents"
-                    className="flex items-center justify-between rounded-2xl bg-slate-900/90 border border-slate-800 p-4 active:bg-slate-800/70"
+                    className="flex items-center justify-between rounded-2xl bg-white border border-slate-200 p-4 shadow-sm active:bg-slate-50"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
+                      <div className="h-10 w-10 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-700">
                         <ShieldAlert className="h-5 w-5" />
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-white">External Opponents</p>
-                        <p className="text-[11px] text-slate-400">Teams for Inbound &amp; Outbound matches</p>
+                        <p className="text-sm font-bold text-slate-900">External Opponents</p>
+                        <p className="text-[11px] text-slate-500">Teams for Inbound &amp; Outbound matches</p>
                       </div>
                     </div>
                   </Link>
                   <Link
                     to="/team-comparison"
-                    className="flex items-center justify-between rounded-2xl bg-slate-900/90 border border-slate-800 p-4 active:bg-slate-800/70"
+                    className="flex items-center justify-between rounded-2xl bg-white border border-slate-200 p-4 shadow-sm active:bg-slate-50"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                      <div className="h-10 w-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
                         <BarChart3 className="h-5 w-5" />
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-white">Team A vs Team B</p>
-                        <p className="text-[11px] text-slate-400">Head-to-head internal comparison</p>
+                        <p className="text-sm font-bold text-slate-900">Team A vs Team B</p>
+                        <p className="text-[11px] text-slate-500">Head-to-head internal comparison</p>
                       </div>
                     </div>
                   </Link>
                   <Link
                     to="/announcements"
-                    className="flex items-center justify-between rounded-2xl bg-slate-900/90 border border-slate-800 p-4 active:bg-slate-800/70"
+                    className="flex items-center justify-between rounded-2xl bg-white border border-slate-200 p-4 shadow-sm active:bg-slate-50"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
+                      <div className="h-10 w-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-700">
                         <Megaphone className="h-5 w-5" />
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-white">Announcements</p>
-                        <p className="text-[11px] text-slate-400">Match schedules &amp; club notices</p>
+                        <p className="text-sm font-bold text-slate-900">Announcements</p>
+                        <p className="text-[11px] text-slate-500">Match schedules &amp; club notices</p>
                       </div>
                     </div>
                   </Link>
                   <Link
                     to="/admin"
-                    className="flex items-center justify-between rounded-2xl bg-slate-900/90 border border-slate-800 p-4 active:bg-slate-800/70"
+                    className="flex items-center justify-between rounded-2xl bg-white border border-slate-200 p-4 shadow-sm active:bg-slate-50"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
+                      <div className="h-10 w-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700">
                         <Settings className="h-5 w-5" />
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-white">Admin Console</p>
-                        <p className="text-[11px] text-slate-400">Admin shortcuts &amp; system status</p>
+                        <p className="text-sm font-bold text-slate-900">Admin Console</p>
+                        <p className="text-[11px] text-slate-500">Admin shortcuts &amp; system status</p>
                       </div>
                     </div>
                   </Link>

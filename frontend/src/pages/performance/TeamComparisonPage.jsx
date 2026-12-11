@@ -46,18 +46,18 @@ export default function TeamComparisonPage() {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="min-h-[40px] px-3 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-300 flex items-center gap-1.5"
+          className="min-h-[40px] px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shadow-sm"
         >
           <ArrowLeft className="h-4 w-4" />
           Back
         </button>
-        <h2 className="text-sm font-bold text-white">Team A vs Team B</h2>
+        <h2 className="text-sm font-bold text-slate-900">Team A vs Team B</h2>
       </div>
 
       <select
         value={seriesId}
         onChange={(e) => setSeriesId(e.target.value)}
-        className="w-full min-h-[44px] px-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+        className="w-full min-h-[44px] px-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 shadow-sm"
       >
         <option value="">All Internal Series</option>
         {seriesList.map((s) => (
@@ -68,12 +68,12 @@ export default function TeamComparisonPage() {
       </select>
 
       {loading || !comparison ? (
-        <div className="h-44 rounded-2xl bg-slate-900/70 animate-pulse" />
+        <div className="h-44 rounded-2xl bg-slate-200/70 animate-pulse" />
       ) : (
         <div className="space-y-3">
-          <div className="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 text-center">
-            <p className="text-[11px] text-slate-400">Completed Internal Matches</p>
-            <p className="text-2xl font-black text-white mt-0.5">{comparison.matchesPlayed}</p>
+          <div className="rounded-2xl bg-white border border-slate-200 p-4 text-center shadow-sm">
+            <p className="text-[11px] text-slate-500 font-medium">Completed Internal Matches</p>
+            <p className="text-2xl font-black text-slate-900 mt-0.5">{comparison.matchesPlayed}</p>
           </div>
 
           {rows.map(({ label, a, b }) => {
@@ -82,19 +82,19 @@ export default function TeamComparisonPage() {
             return (
               <div
                 key={label}
-                className="rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5 space-y-2"
+                className="rounded-2xl bg-white border border-slate-200 p-3.5 space-y-2 shadow-sm"
               >
                 <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-emerald-400">{a}</span>
-                  <span className="text-slate-300">{label}</span>
-                  <span className="text-sky-400">{b}</span>
+                  <span className="text-emerald-700">{a}</span>
+                  <span className="text-slate-700">{label}</span>
+                  <span className="text-sky-700">{b}</span>
                 </div>
-                <div className="h-2 rounded-full bg-sky-500/40 overflow-hidden flex">
+                <div className="h-2 rounded-full bg-sky-100 overflow-hidden flex">
                   <motion.div
                     initial={{ width: '50%' }}
                     animate={{ width: `${pctA}%` }}
                     transition={{ duration: 0.5 }}
-                    className="h-full bg-emerald-500"
+                    className="h-full bg-emerald-600"
                   />
                 </div>
               </div>

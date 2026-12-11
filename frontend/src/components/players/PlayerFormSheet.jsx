@@ -53,7 +53,7 @@ export default function PlayerFormSheet({ open, onClose, onSubmit, initialData =
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end justify-center"
+          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-end justify-center"
           onClick={onClose}
         >
           <motion.div
@@ -62,16 +62,16 @@ export default function PlayerFormSheet({ open, onClose, onSubmit, initialData =
             exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 360, damping: 32 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[430px] rounded-t-3xl bg-ksc-navy border-t border-slate-700/80 p-5 pb-8 space-y-4"
+            className="w-full max-w-[430px] rounded-t-3xl bg-white border-t border-slate-200 p-5 pb-8 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-white">
+              <h3 className="text-base font-bold text-slate-900">
                 {initialData ? 'Edit Player' : 'Register New Player'}
               </h3>
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[40px] min-w-[40px] rounded-xl bg-slate-800 flex items-center justify-center text-slate-300"
+                className="min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 flex items-center justify-center text-slate-600"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -79,24 +79,24 @@ export default function PlayerFormSheet({ open, onClose, onSubmit, initialData =
 
             <form onSubmit={handleSubmit} className="space-y-3.5">
               <div>
-                <label className="text-xs text-slate-300 font-medium">Full Name *</label>
+                <label className="text-xs text-slate-700 font-semibold">Full Name *</label>
                 <input
                   type="text"
                   required
                   value={playerName}
                   onChange={(e) => setPlayerName(e.target.value)}
                   placeholder="Enter player name"
-                  className="mt-1 w-full min-h-[46px] px-3.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500/60"
+                  className="mt-1 w-full min-h-[46px] px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-600"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs text-slate-300 font-medium">Playing Role</label>
+                  <label className="text-xs text-slate-700 font-semibold">Playing Role</label>
                   <select
                     value={playingRole}
                     onChange={(e) => setPlayingRole(e.target.value)}
-                    className="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500/60"
+                    className="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-emerald-600"
                   >
                     {ROLES.map((r) => (
                       <option key={r} value={r}>
@@ -107,7 +107,7 @@ export default function PlayerFormSheet({ open, onClose, onSubmit, initialData =
                 </div>
 
                 <div>
-                  <label className="text-xs text-slate-300 font-medium">Jersey #</label>
+                  <label className="text-xs text-slate-700 font-semibold">Jersey #</label>
                   <input
                     type="number"
                     min="0"
@@ -115,24 +115,24 @@ export default function PlayerFormSheet({ open, onClose, onSubmit, initialData =
                     value={jerseyNumber}
                     onChange={(e) => setJerseyNumber(e.target.value)}
                     placeholder="Optional"
-                    className="mt-1 w-full min-h-[46px] px-3.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500/60"
+                    className="mt-1 w-full min-h-[46px] px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-600"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs text-slate-300 font-medium">Phone (Optional)</label>
+                <label className="text-xs text-slate-700 font-semibold">Phone (Optional)</label>
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+91 ..."
-                  className="mt-1 w-full min-h-[46px] px-3.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500/60"
+                  className="mt-1 w-full min-h-[46px] px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-600"
                 />
               </div>
 
               {error && (
-                <p className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3 py-2">
+                <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
                   {error}
                 </p>
               )}
@@ -140,7 +140,7 @@ export default function PlayerFormSheet({ open, onClose, onSubmit, initialData =
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full min-h-[48px] rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm active:scale-[0.98] transition-transform disabled:opacity-60"
+                className="w-full min-h-[48px] rounded-xl bg-slate-900 text-white font-bold text-sm active:scale-[0.98] transition-transform disabled:opacity-60"
               >
                 {saving ? 'Saving...' : initialData ? 'Save Changes' : 'Add Player'}
               </button>
