@@ -10,6 +10,11 @@ export const createPlayerRequest = async (payload) => {
   return data.data.player;
 };
 
+export const createPlayersBulkRequest = async (payload) => {
+  const { data } = await apiClient.post('/players/bulk', payload);
+  return data.data;
+};
+
 export const updatePlayerRequest = async (id, payload) => {
   const { data } = await apiClient.put(`/players/${id}`, payload);
   return data.data.player;

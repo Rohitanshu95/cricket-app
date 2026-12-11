@@ -58,6 +58,45 @@ export const createPlayer = asyncHandler(async (req, res) => {
   res.status(201).json(new ApiResponse(201, { player }, 'Player registered successfully'));
 });
 
+export const createPlayersBulk = asyncHandler(async (req, res) => {
+  const { names = [], playingRole = 'All-rounder' } = req.body;
+  const cleanNames = [...new Set(names.map((n) => String(n).trim()).filter(Boolean))];
+  if (cleanNames.length === 0) {
+    throw new ApiError(400, 'Please enter at least one player name');
+  }
+
+  const created = [];
+  const skipped = [];
+
+  for (const name of cleanNames) {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const exists = await Player.exists({
+      playerName: { $regex: `^${escaped}$`, $options: 'i' },
+    });
+    if (exists) {
+      skipped.push(name);
+      continue;
+    }
+
+    const playerCode = await generateNextPlayerCode();
+    const player = await Player.create({
+      playerCode,
+      playerName: name,
+      playingRole,
+      status: 'Active',
+    });
+    created.push(player);
+  }
+
+  res.status(201).json(
+    new ApiResponse(
+      201,
+      { players: created, insertedCount: created.length, skipped },
+      `${created.length} player(s) added`
+    )
+  );
+});
+
 export const getPlayerById = asyncHandler(async (req, res) => {
   const player = await Player.findById(req.params.id);
   if (!player) {

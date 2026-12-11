@@ -2,7 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ChevronRight, Plus, Search, UserCheck, UserX } from 'lucide-react';
-import { createPlayerRequest, fetchPlayers } from '../../api/playerApi';
+import {
+  createPlayerRequest,
+  createPlayersBulkRequest,
+  fetchPlayers,
+} from '../../api/playerApi';
 import { useAuth } from '../../context/AuthContext';
 import {
   MobilePage,
@@ -43,6 +47,11 @@ export default function PlayerDirectoryPage() {
 
   const handleAddPlayer = async (payload) => {
     await createPlayerRequest(payload);
+    await loadPlayers();
+  };
+
+  const handleBulkAdd = async (payload) => {
+    await createPlayersBulkRequest(payload);
     await loadPlayers();
   };
 
@@ -173,6 +182,7 @@ export default function PlayerDirectoryPage() {
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}
         onSubmit={handleAddPlayer}
+        onBulkSubmit={handleBulkAdd}
       />
     </MobilePage>
   );
