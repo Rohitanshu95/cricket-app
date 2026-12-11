@@ -8,6 +8,11 @@ import LoginPage from './pages/auth/LoginPage';
 import DashboardPage from './pages/dashboard/DashboardPage';
 import PlayerDirectoryPage from './pages/players/PlayerDirectoryPage';
 import PlayerProfilePage from './pages/players/PlayerProfilePage';
+import SeriesListPage from './pages/series/SeriesListPage';
+import SeriesDetailsPage from './pages/series/SeriesDetailsPage';
+import TeamDivisionPage from './pages/series/TeamDivisionPage';
+import { Link } from 'react-router-dom';
+import { Trophy } from 'lucide-react';
 import { MobilePage } from './components/common/MotionPrimitives';
 
 const PlaceholderPage = ({ title, subtitle }) => (
@@ -76,11 +81,57 @@ function AnimatedRoutes() {
           }
         />
         <Route
+          path="/series"
+          element={
+            <ProtectedRoute>
+              <MobileShell>
+                <SeriesListPage />
+              </MobileShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/series/:id"
+          element={
+            <ProtectedRoute>
+              <MobileShell>
+                <SeriesDetailsPage />
+              </MobileShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/series/:id/teams"
+          element={
+            <ProtectedRoute>
+              <MobileShell>
+                <TeamDivisionPage />
+              </MobileShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/more"
           element={
             <ProtectedRoute>
               <MobileShell>
-                <PlaceholderPage title="Series, Announcements & Admin" subtitle="Series divisions, announcements & settings coming in Phases 4 & 8." />
+                <MobilePage className="space-y-3">
+                  <h2 className="text-lg font-bold text-white">More</h2>
+                  <Link
+                    to="/series"
+                    className="flex items-center justify-between rounded-2xl bg-slate-900/90 border border-slate-800 p-4 active:bg-slate-800/70"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                        <Trophy className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-bold text-white">Series &amp; Team Division</p>
+                        <p className="text-[11px] text-slate-400">Manage series &amp; Team A / Team B</p>
+                      </div>
+                    </div>
+                  </Link>
+                </MobilePage>
               </MobileShell>
             </ProtectedRoute>
           }
