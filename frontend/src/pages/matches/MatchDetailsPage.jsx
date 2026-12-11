@@ -112,7 +112,7 @@ export default function MatchDetailsPage() {
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={() => setTossOpen(true)}
-            className="w-full min-h-[48px] rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm"
+            className="w-full min-h-[48px] rounded-xl bg-red-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm"
           >
             <Play className="h-4 w-4" />
             Record Toss &amp; Start Match
@@ -122,7 +122,7 @@ export default function MatchDetailsPage() {
         {(match.status === 'Live' || match.status === 'Completed') && (
           <Link
             to={`/matches/${match._id}/score`}
-            className="w-full min-h-[48px] rounded-xl bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm"
+            className="w-full min-h-[48px] rounded-xl bg-red-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm"
           >
             <Radio className="h-4 w-4" />
             {isScorer && match.status === 'Live' ? 'Open Scoring Pad' : 'View Live Scoreboard'}

@@ -167,51 +167,54 @@ export default function MatchScoringPage() {
         )}
       </div>
 
-      {/* Live Scoreboard Card */}
-      <section className="rounded-3xl bg-white border border-slate-200 p-4 space-y-2.5 shadow-sm">
-        <div className="flex items-center justify-between text-[11px] text-slate-500 font-medium">
+      {/* Deep Navy Live Scoreboard Card (matching reference) */}
+      <section className="rounded-3xl bg-[#102042] text-white border-b-4 border-red-600 p-4 space-y-3 shadow-lg">
+        <div className="flex items-center justify-between text-[11px] text-slate-300 font-medium">
           <span>
             {match.teamAName} vs {match.teamBName}
           </span>
-          <span>{match.overs} Overs</span>
+          <span className="text-amber-400 font-bold">{match.overs} Overs</span>
         </div>
 
         {activeInnings ? (
           <>
             <div className="flex items-baseline justify-between">
               <div>
-                <p className="text-xs font-bold text-emerald-700">{activeInnings.battingTeamName}</p>
-                <p className="text-3xl font-black text-slate-900 tracking-tight">
+                <p className="text-xs font-bold text-amber-400 uppercase tracking-wider">
+                  {activeInnings.battingTeamName}
+                </p>
+                <p className="text-4xl font-black text-white tracking-tight mt-0.5">
                   {activeInnings.totalRuns}/{activeInnings.wickets}
-                  <span className="text-sm font-semibold text-slate-500 ml-2">
+                  <span className="text-sm font-semibold text-slate-300 ml-2">
                     ({activeInnings.overs} ov)
                   </span>
                 </p>
               </div>
               {activeInnings.inningsNumber === 2 && inn1 && (
                 <div className="text-right">
-                  <p className="text-[11px] text-amber-700 font-bold">
+                  <p className="text-[11px] text-amber-400 font-bold">
                     Target {inn1.totalRuns + 1}
                   </p>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-slate-200">
                     Need {Math.max(0, inn1.totalRuns + 1 - activeInnings.totalRuns)} runs
                   </p>
                 </div>
               )}
             </div>
 
-            <div className="flex gap-1.5 overflow-x-auto no-scrollbar pt-1">
+            {/* Color-coded circular recent balls */}
+            <div className="flex gap-2 overflow-x-auto no-scrollbar pt-1">
               {activeInnings.recentBalls.map((b) => (
                 <span
                   key={b._id}
-                  className={`h-7 min-w-[28px] px-1.5 rounded-full text-[11px] font-bold flex items-center justify-center ${
+                  className={`h-8 w-8 shrink-0 rounded-full text-xs font-extrabold flex items-center justify-center shadow-sm ${
                     b.isWicket
-                      ? 'bg-rose-600 text-white'
+                      ? 'bg-red-600 text-white'
                       : b.runsOffBat === 6
-                        ? 'bg-amber-500 text-white'
+                        ? 'bg-blue-600 text-white'
                         : b.runsOffBat === 4
                           ? 'bg-emerald-600 text-white'
-                          : 'bg-slate-100 text-slate-800 border border-slate-200'
+                          : 'bg-white text-slate-900'
                   }`}
                 >
                   {b.isWicket
@@ -226,21 +229,21 @@ export default function MatchScoringPage() {
             </div>
           </>
         ) : (
-          <p className="text-sm text-slate-500">Innings not started yet. Record first delivery below.</p>
+          <p className="text-sm text-slate-300">Innings not started yet. Record first delivery below.</p>
         )}
 
         {match.result?.summary && (
-          <p className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+          <p className="text-xs font-bold text-slate-950 bg-amber-400 rounded-xl px-3 py-2 text-center">
             {match.result.summary}
           </p>
         )}
       </section>
 
       {/* Segmented Tabs */}
-      <div className="grid grid-cols-3 p-1 rounded-2xl bg-slate-100 border border-slate-200">
+      <div className="grid grid-cols-3 p-1 rounded-2xl bg-slate-200/70 border border-slate-200">
         {[
           { id: 'live', label: isScorer && match.status === 'Live' ? 'Scoring Pad' : 'Live' },
-          { id: 'scorecard', label: 'Scorecard' },
+          { id: 'scorecard', label: 'Match Stats' },
           { id: 'audit', label: `Audit (${auditLogs.length})` },
         ].map((t) => (
           <button
@@ -248,7 +251,7 @@ export default function MatchScoringPage() {
             type="button"
             onClick={() => setTab(t.id)}
             className={`min-h-[40px] rounded-xl text-xs font-bold transition-colors ${
-              tab === t.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+              tab === t.id ? 'bg-red-600 text-white shadow-sm' : 'text-slate-600'
             }`}
           >
             {t.label}
@@ -316,67 +319,70 @@ export default function MatchScoringPage() {
             </p>
           )}
 
-          <div className="grid grid-cols-3 gap-2">
-            {[0, 1, 2, 3, 4, 6].map((r) => (
-              <motion.button
-                key={r}
-                whileTap={{ scale: 0.92 }}
+          {/* Circular Ball Keypad matching reference */}
+          <div className="rounded-3xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
+            <div className="grid grid-cols-5 gap-2">
+              <button
+                type="button"
                 disabled={submitting}
-                onClick={() => sendBall({ runsOffBat: r })}
-                className={`min-h-[54px] rounded-2xl font-black text-lg border shadow-sm ${
-                  r === 6
-                    ? 'bg-amber-50 text-amber-800 border-amber-300'
-                    : r === 4
-                      ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                      : 'bg-white text-slate-900 border-slate-200'
-                }`}
+                onClick={() => sendBall({ extraType: 'wide', extraRuns: 1 })}
+                className="h-11 rounded-full bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700"
               >
-                {r}
-              </motion.button>
-            ))}
-          </div>
+                WD
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => sendBall({ extraType: 'no-ball', extraRuns: 1 })}
+                className="h-11 rounded-full bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700"
+              >
+                NB
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => sendBall({ extraType: 'bye', extraRuns: 1 })}
+                className="h-11 rounded-full bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700"
+              >
+                BYE
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => sendBall({ extraType: 'leg-bye', extraRuns: 1 })}
+                className="h-11 rounded-full bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700"
+              >
+                LB
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => setWicketOpen(true)}
+                className="h-11 rounded-full bg-red-600 text-white text-xs font-black shadow-sm"
+              >
+                OUT
+              </button>
+            </div>
 
-          <div className="grid grid-cols-5 gap-2">
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => sendBall({ extraType: 'wide', extraRuns: 1 })}
-              className="min-h-[46px] rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 shadow-sm"
-            >
-              WD
-            </button>
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => sendBall({ extraType: 'no-ball', extraRuns: 1 })}
-              className="min-h-[46px] rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 shadow-sm"
-            >
-              NB
-            </button>
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => sendBall({ extraType: 'bye', extraRuns: 1 })}
-              className="min-h-[46px] rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 shadow-sm"
-            >
-              BYE
-            </button>
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => sendBall({ extraType: 'leg-bye', extraRuns: 1 })}
-              className="min-h-[46px] rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 shadow-sm"
-            >
-              LB
-            </button>
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => setWicketOpen(true)}
-              className="min-h-[46px] rounded-xl bg-rose-600 text-white text-xs font-black shadow-sm"
-            >
-              OUT
-            </button>
+            <div className="grid grid-cols-3 gap-2.5 pt-1">
+              {[0, 1, 2, 3, 4, 6].map((r) => (
+                <motion.button
+                  key={r}
+                  whileTap={{ scale: 0.92 }}
+                  disabled={submitting}
+                  onClick={() => sendBall({ runsOffBat: r })}
+                  className={`h-14 rounded-full font-black text-lg border shadow-sm ${
+                    r === 6
+                      ? 'bg-blue-600 text-white border-blue-600'
+                      : r === 4
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-white text-slate-900 border-slate-200'
+                  }`}
+                >
+                  {r}
+                </motion.button>
+              ))}
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2 pt-1">
@@ -387,7 +393,7 @@ export default function MatchScoringPage() {
                   setCorrectRuns(lastBall.runsOffBat);
                   setCorrectOpen(true);
                 }}
-                className="min-h-[44px] rounded-xl bg-white border border-amber-300 text-xs font-semibold text-amber-800 flex items-center justify-center gap-1.5 shadow-sm"
+                className="min-h-[46px] rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800 flex items-center justify-center gap-1.5 shadow-sm"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Correct Last Ball
@@ -396,7 +402,9 @@ export default function MatchScoringPage() {
             <button
               type="button"
               onClick={handleNextInnings}
-              className="min-h-[44px] rounded-xl bg-slate-900 text-xs font-semibold text-white flex items-center justify-center gap-1.5 shadow-sm"
+              className={`min-h-[46px] rounded-xl bg-red-600 text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow-sm ${
+                !lastBall ? 'col-span-2' : ''
+              }`}
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
               {innings.length <= 1 ? 'End Innings 1' : 'Complete Match'}
@@ -413,8 +421,8 @@ export default function MatchScoringPage() {
               className="rounded-2xl bg-white border border-slate-200 p-3.5 space-y-3 shadow-sm"
             >
               <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                <h3 className="text-sm font-bold text-slate-900">{inn.battingTeamName}</h3>
-                <span className="text-sm font-extrabold text-emerald-700">
+                <h3 className="text-sm font-bold text-[#102042]">{inn.battingTeamName}</h3>
+                <span className="text-sm font-extrabold text-red-600">
                   {inn.totalRuns}/{inn.wickets} ({inn.overs})
                 </span>
               </div>
@@ -527,7 +535,7 @@ export default function MatchScoringPage() {
                     onClick={() => setWicketType(wt)}
                     className={`min-h-[42px] rounded-xl text-xs font-bold border ${
                       wicketType === wt
-                        ? 'bg-rose-50 text-rose-700 border-rose-300'
+                        ? 'bg-red-50 text-red-700 border-red-300'
                         : 'bg-slate-50 text-slate-700 border-slate-200'
                     }`}
                   >
@@ -538,7 +546,7 @@ export default function MatchScoringPage() {
               <button
                 type="button"
                 onClick={() => sendBall({ isWicket: true, wType: wicketType })}
-                className="w-full min-h-[48px] rounded-xl bg-rose-600 text-white font-bold text-sm"
+                className="w-full min-h-[48px] rounded-xl bg-red-600 text-white font-bold text-sm"
               >
                 Confirm Wicket
               </button>
@@ -583,7 +591,7 @@ export default function MatchScoringPage() {
               />
               <button
                 type="submit"
-                className="w-full min-h-[48px] rounded-xl bg-slate-900 text-white font-bold text-sm"
+                className="w-full min-h-[48px] rounded-xl bg-red-600 text-white font-bold text-sm"
               >
                 Save Correction
               </button>

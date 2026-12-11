@@ -51,29 +51,29 @@ export default function DashboardPage() {
 
   return (
     <MobilePage className="space-y-5">
-      {/* Formal White Hero Card */}
+      {/* Deep Navy Hero Card with Crimson Accent */}
       <motion.section
         initial={{ opacity: 0, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.25 }}
-        className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-2"
+        className="rounded-3xl bg-[#102042] text-white border-b-4 border-red-600 p-4 shadow-lg space-y-2"
       >
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold text-emerald-700">
+          <span className="text-[11px] font-bold text-amber-400">
             Welcome, {user?.displayName || 'Player'}
           </span>
           {data.liveMatches?.length > 0 ? (
             <LivePulseBadge label={`${data.liveMatches.length} LIVE`} />
           ) : (
-            <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+            <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-white border border-white/15">
               KSC Official
             </span>
           )}
         </div>
-        <h2 className="text-lg font-extrabold text-slate-900">
+        <h2 className="text-lg font-extrabold text-white">
           {data.currentSeries ? data.currentSeries.seriesName : 'Kalinga Sports Corporation'}
         </h2>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-300">
           {data.currentSeries
             ? `${data.currentSeries.matchFormat} • ${data.currentSeries.defaultOvers} Overs Series`
             : 'Centralized cricket player management & live match center.'}

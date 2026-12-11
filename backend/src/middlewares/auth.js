@@ -1,7 +1,7 @@
-export const protect = (_req, _res, next) => {
-  if (!_req.user) {
-    _req.user = {
-      sub: 'ksc-open',
+export const protect = (req, _res, next) => {
+  if (!req.user) {
+    req.user = {
+      sub: null,
       role: 'Super Admin',
       displayName: 'KSC Admin',
     };

@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react';
 const AuthContext = createContext(null);
 
 const OPEN_USER = {
-  sub: 'ksc-open',
+  sub: null,
   displayName: 'KSC Admin',
   role: 'Super Admin',
 };

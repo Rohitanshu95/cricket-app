@@ -51,7 +51,7 @@ export default function MatchCentrePage() {
           <motion.button
             whileTap={{ scale: 0.95 }}
             onClick={() => setSheetOpen(true)}
-            className="min-h-[42px] px-3.5 rounded-xl bg-slate-900 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm"
+            className="min-h-[42px] px-3.5 rounded-xl bg-red-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm"
           >
             <Plus className="h-4 w-4" />
             Schedule

@@ -97,10 +97,10 @@ export default function LeaderboardPage() {
                 <motion.span
                   layoutId="lb-period-pill"
                   transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 rounded-xl bg-white border border-slate-200 shadow-sm -z-10"
+                  className="absolute inset-0 rounded-xl bg-red-600 shadow-sm -z-10"
                 />
               )}
-              <span className={active ? 'text-slate-900' : 'text-slate-500'}>{p.label}</span>
+              <span className={active ? 'text-white' : 'text-slate-500'}>{p.label}</span>
             </button>
           );
         })}
