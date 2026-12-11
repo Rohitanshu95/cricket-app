@@ -11,8 +11,11 @@ import PlayerProfilePage from './pages/players/PlayerProfilePage';
 import SeriesListPage from './pages/series/SeriesListPage';
 import SeriesDetailsPage from './pages/series/SeriesDetailsPage';
 import TeamDivisionPage from './pages/series/TeamDivisionPage';
+import MatchCentrePage from './pages/matches/MatchCentrePage';
+import MatchDetailsPage from './pages/matches/MatchDetailsPage';
+import OpponentsPage from './pages/matches/OpponentsPage';
 import { Link } from 'react-router-dom';
-import { Trophy } from 'lucide-react';
+import { ShieldAlert, Trophy } from 'lucide-react';
 import { MobilePage } from './components/common/MotionPrimitives';
 
 const PlaceholderPage = ({ title, subtitle }) => (
@@ -45,7 +48,37 @@ function AnimatedRoutes() {
           element={
             <ProtectedRoute>
               <MobileShell>
-                <PlaceholderPage title="Match Centre" subtitle="Internal, Inbound & Outbound matches coming in Phase 5–6." />
+                <MatchCentrePage />
+              </MobileShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/matches/:id"
+          element={
+            <ProtectedRoute>
+              <MobileShell>
+                <MatchDetailsPage />
+              </MobileShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/matches/:id/score"
+          element={
+            <ProtectedRoute>
+              <MobileShell>
+                <PlaceholderPage title="Live Scoring & Scoreboard" subtitle="Ball-by-ball scoring engine & real-time Socket.IO scoreboard coming in Phase 6." />
+              </MobileShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/opponents"
+          element={
+            <ProtectedRoute>
+              <MobileShell>
+                <OpponentsPage />
               </MobileShell>
             </ProtectedRoute>
           }
@@ -128,6 +161,20 @@ function AnimatedRoutes() {
                       <div>
                         <p className="text-sm font-bold text-white">Series &amp; Team Division</p>
                         <p className="text-[11px] text-slate-400">Manage series &amp; Team A / Team B</p>
+                      </div>
+                    </div>
+                  </Link>
+                  <Link
+                    to="/opponents"
+                    className="flex items-center justify-between rounded-2xl bg-slate-900/90 border border-slate-800 p-4 active:bg-slate-800/70"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
+                        <ShieldAlert className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-bold text-white">External Opponents</p>
+                        <p className="text-[11px] text-slate-400">Teams for Inbound &amp; Outbound matches</p>
                       </div>
                     </div>
                   </Link>
