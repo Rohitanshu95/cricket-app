@@ -1,7 +1,6 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Home, Trophy, Radio, Users, Menu, LogOut } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { Home, Trophy, Radio, Users, Menu } from 'lucide-react';
 
 const navItems = [
   { to: '/', label: 'Home', icon: Home },
@@ -12,14 +11,6 @@ const navItems = [
 ];
 
 export default function MobileShell({ children }) {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login', { replace: true });
-  };
-
   return (
     <div className="min-h-dvh bg-slate-100 flex justify-center">
       {/* Mobile-only formal white app frame */}
@@ -39,19 +30,9 @@ export default function MobileShell({ children }) {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
-              {user?.role || 'Player'}
-            </span>
-            <button
-              type="button"
-              onClick={handleLogout}
-              aria-label="Log out"
-              className="min-h-[36px] min-w-[36px] rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:text-slate-900 active:scale-95 shadow-sm"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
-          </div>
+          <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
+            KSC Portal
+          </span>
         </header>
 
         {/* Scrollable Content Area */}

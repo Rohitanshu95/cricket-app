@@ -4,7 +4,6 @@ import { AuthProvider } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
 import MobileShell from './layouts/MobileShell';
 import ProtectedRoute from './components/common/ProtectedRoute';
-import LoginPage from './pages/auth/LoginPage';
 import DashboardPage from './pages/dashboard/DashboardPage';
 import PlayerDirectoryPage from './pages/players/PlayerDirectoryPage';
 import PlayerProfilePage from './pages/players/PlayerProfilePage';
@@ -37,7 +36,6 @@ function AnimatedRoutes() {
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
-        <Route path="/login" element={<LoginPage />} />
         <Route
           path="/"
           element={

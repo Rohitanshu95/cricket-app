@@ -4,7 +4,6 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
-import authRoutes from './routes/authRoutes.js';
 import playerRoutes from './routes/playerRoutes.js';
 import seriesRoutes from './routes/seriesRoutes.js';
 import teamRoutes from './routes/teamRoutes.js';
@@ -39,7 +38,6 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-app.use('/api/auth', authRoutes);
 app.use('/api/players', playerRoutes);
 app.use('/api/series', seriesRoutes);
 app.use('/api/teams', teamRoutes);
