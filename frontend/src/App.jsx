@@ -14,6 +14,7 @@ import TeamDivisionPage from './pages/series/TeamDivisionPage';
 import MatchCentrePage from './pages/matches/MatchCentrePage';
 import MatchDetailsPage from './pages/matches/MatchDetailsPage';
 import OpponentsPage from './pages/matches/OpponentsPage';
+import MatchScoringPage from './pages/scoring/MatchScoringPage';
 import { Link } from 'react-router-dom';
 import { ShieldAlert, Trophy } from 'lucide-react';
 import { MobilePage } from './components/common/MotionPrimitives';
@@ -68,7 +69,7 @@ function AnimatedRoutes() {
           element={
             <ProtectedRoute>
               <MobileShell>
-                <PlaceholderPage title="Live Scoring & Scoreboard" subtitle="Ball-by-ball scoring engine & real-time Socket.IO scoreboard coming in Phase 6." />
+                <MatchScoringPage />
               </MobileShell>
             </ProtectedRoute>
           }

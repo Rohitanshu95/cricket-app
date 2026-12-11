@@ -24,3 +24,23 @@ export const updateMatchRequest = async (id, payload) => {
   const { data } = await apiClient.put(`/matches/${id}`, payload);
   return data.data.match;
 };
+
+export const fetchScorecard = async (id) => {
+  const { data } = await apiClient.get(`/matches/${id}/scorecard`);
+  return data.data.scorecard;
+};
+
+export const recordDeliveryRequest = async (id, payload) => {
+  const { data } = await apiClient.post(`/matches/${id}/deliveries`, payload);
+  return data.data;
+};
+
+export const correctDeliveryRequest = async (id, deliveryId, payload) => {
+  const { data } = await apiClient.patch(`/matches/${id}/deliveries/${deliveryId}`, payload);
+  return data.data.scorecard;
+};
+
+export const nextInningsRequest = async (id, payload = {}) => {
+  const { data } = await apiClient.post(`/matches/${id}/innings/next`, payload);
+  return data.data.scorecard;
+};
