@@ -67,6 +67,8 @@ export const createMatch = asyncHandler(async (req, res) => {
     const teams = await Team.find({ seriesId });
     const tA = teams.find((t) => t.teamName === 'Team A');
     const tB = teams.find((t) => t.teamName === 'Team B');
+    if (tA?.displayName) teamAName = tA.displayName;
+    if (tB?.displayName) teamBName = tB.displayName;
     if (finalTeamAPlayers.length === 0 && tA) finalTeamAPlayers = tA.players;
     if (finalTeamBPlayers.length === 0 && tB) finalTeamBPlayers = tB.players;
   } else {
@@ -126,11 +128,24 @@ export const updateMatch = asyncHandler(async (req, res) => {
     throw new ApiError(403, 'Completed match details cannot be modified directly');
   }
 
-  const { venue, location, matchDate, overs, teamAPlayers, teamBPlayers, externalSquadNames, status } = req.body;
+  const {
+    venue,
+    location,
+    matchDate,
+    overs,
+    teamAName,
+    teamBName,
+    teamAPlayers,
+    teamBPlayers,
+    externalSquadNames,
+    status,
+  } = req.body;
   if (venue !== undefined) match.venue = venue.trim();
   if (location !== undefined) match.location = location.trim();
   if (matchDate !== undefined) match.matchDate = matchDate;
   if (overs !== undefined) match.overs = Number(overs);
+  if (teamAName !== undefined) match.teamAName = teamAName.trim();
+  if (teamBName !== undefined) match.teamBName = teamBName.trim();
   if (teamAPlayers !== undefined) match.teamAPlayers = teamAPlayers;
   if (teamBPlayers !== undefined) match.teamBPlayers = teamBPlayers;
   if (externalSquadNames !== undefined) match.externalSquadNames = externalSquadNames;

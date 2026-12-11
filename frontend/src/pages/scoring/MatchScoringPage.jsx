@@ -16,6 +16,7 @@ import {
   recordDeliveryRequest,
   undoLastDeliveryRequest,
 } from '../../api/matchApi';
+import { fetchPlayers } from '../../api/playerApi';
 import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
 import { LivePulseBadge, MobilePage } from '../../components/common/MotionPrimitives';
@@ -37,6 +38,7 @@ export default function MatchScoringPage() {
   const { socket } = useSocket();
 
   const [scorecard, setScorecard] = useState(null);
+  const [allKscPlayers, setAllKscPlayers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('live');
   const [bannerEvent, setBannerEvent] = useState(null);
@@ -74,8 +76,12 @@ export default function MatchScoringPage() {
   const loadScorecard = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await fetchScorecard(id);
+      const [data, plRes] = await Promise.all([
+        fetchScorecard(id),
+        fetchPlayers({ status: 'Active' }),
+      ]);
       setScorecard(data);
+      setAllKscPlayers(plRes.players || []);
     } finally {
       setLoading(false);
     }
@@ -245,6 +251,8 @@ export default function MatchScoringPage() {
     remainingBalls > 0 ? Number((runsNeeded / (remainingBalls / 6)).toFixed(2)) : 0;
 
   const pickerSquad = playerSheet === 'bowler' ? bowlingSquad : battingSquad;
+  const squadIds = new Set(pickerSquad.map((p) => p._id));
+  const extraKscPlayers = allKscPlayers.filter((p) => !squadIds.has(p._id));
 
   return (
     <MobilePage className="space-y-3.5">
@@ -750,6 +758,40 @@ export default function MatchScoringPage() {
                     </button>
                   );
                 })}
+                {extraKscPlayers.length > 0 && (
+                  <>
+                    <p className="text-[10px] font-bold uppercase text-slate-400 pt-2">
+                      Substitute / Other KSC Players
+                    </p>
+                    {extraKscPlayers.map((pl) => {
+                      const isOut = playerSheet !== 'bowler' && outNames.has(pl.playerName);
+                      return (
+                        <button
+                          key={pl._id}
+                          type="button"
+                          disabled={isOut}
+                          onClick={() => {
+                            const chosen = { id: pl._id, name: pl.playerName };
+                            if (playerSheet === 'striker') setStriker(chosen);
+                            else if (playerSheet === 'nonStriker') setNonStriker(chosen);
+                            else setBowler(chosen);
+                            setPlayerSheet(null);
+                          }}
+                          className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 border text-left ${
+                            isOut
+                              ? 'bg-slate-100 border-slate-200 opacity-45'
+                              : 'bg-white border-slate-200 active:bg-red-50'
+                          }`}
+                        >
+                          <span className="text-xs font-bold text-slate-900">{pl.playerName}</span>
+                          <span className="text-[11px] text-slate-500">
+                            {isOut ? 'OUT' : pl.playingRole}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </>
+                )}
               </div>
             </motion.div>
           </motion.div>

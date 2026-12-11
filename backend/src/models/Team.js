@@ -13,6 +13,13 @@ const teamSchema = new mongoose.Schema(
       enum: ['Team A', 'Team B'],
       required: true,
     },
+    displayName: {
+      type: String,
+      trim: true,
+      default: function () {
+        return this.teamName;
+      },
+    },
     players: [
       {
         type: mongoose.Schema.Types.ObjectId,

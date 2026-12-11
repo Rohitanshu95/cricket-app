@@ -4,17 +4,19 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowLeftRight,
+  Check,
+  Edit3,
   Lock,
   Scale,
   Shuffle,
   Unlock,
   UserMinus,
-  Users,
 } from 'lucide-react';
 import { fetchPlayers } from '../../api/playerApi';
 import {
   fetchSeriesDetails,
   generateTeamsRequest,
+  renameTeamRequest,
   setSeriesParticipantsRequest,
   toggleTeamLockRequest,
   transferPlayerRequest,
@@ -35,21 +37,30 @@ export default function TeamDivisionPage() {
   const [busy, setBusy] = useState(false);
   const [vanishingMap, setVanishingMap] = useState({});
 
+  const [editingTeam, setEditingTeam] = useState(null); // 'Team A' | 'Team B' | null
+  const [teamNameDraft, setTeamNameDraft] = useState('');
+
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
       const data = await fetchSeriesDetails(id);
       setSeries(data.series);
-      const parts = data.participants || [];
+      let parts = data.participants || [];
+
+      // Automatically include all Active KSC members if series has none yet
+      if (parts.length === 0) {
+        const res = await fetchPlayers({ status: 'Active' });
+        const activeIds = (res.players || []).map((p) => p._id);
+        if (activeIds.length > 0) {
+          parts = await setSeriesParticipantsRequest(id, activeIds);
+        }
+      }
+
       setParticipants(parts);
       setTeams(data.teams || []);
 
       const hasUnassigned = parts.some((p) => !p.assignedTeam);
-      if (!hasUnassigned && parts.length > 0) {
-        setActiveTab('Team A');
-      } else {
-        setActiveTab('Pool');
-      }
+      setActiveTab(!hasUnassigned && parts.length > 0 ? 'Team A' : 'Pool');
     } finally {
       setLoading(false);
     }
@@ -59,21 +70,6 @@ export default function TeamDivisionPage() {
     loadData();
   }, [loadData]);
 
-  const handleLoadActivePlayers = async () => {
-    setBusy(true);
-    try {
-      const res = await fetchPlayers({ status: 'Active' });
-      const activeIds = (res.players || []).map((p) => p._id);
-      if (activeIds.length === 0) return;
-      const updated = await setSeriesParticipantsRequest(id, activeIds);
-      setParticipants(updated);
-      setActiveTab('Pool');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  // Animate unassigned players vanishing one by one during Random/Balanced divide
   const handleGenerate = async (mode) => {
     if (busy) return;
     setBusy(true);
@@ -85,7 +81,7 @@ export default function TeamDivisionPage() {
           const pid = p.playerId?._id;
           if (!pid) continue;
           setVanishingMap((prev) => ({ ...prev, [pid]: true }));
-          await new Promise((r) => setTimeout(r, 90));
+          await new Promise((r) => setTimeout(r, 80));
         }
       }
 
@@ -100,12 +96,11 @@ export default function TeamDivisionPage() {
     }
   };
 
-  // Assign or swap a single player with immediate vanish animation from current list
   const handleAssign = async (playerId, targetTeam) => {
     if (!isAdmin || series?.teamsLocked) return;
     setVanishingMap((prev) => ({ ...prev, [playerId]: targetTeam || 'Pool' }));
 
-    await new Promise((r) => setTimeout(r, 180));
+    await new Promise((r) => setTimeout(r, 170));
     const updatedTeams = await transferPlayerRequest(id, playerId, targetTeam);
     setTeams(updatedTeams);
     setParticipants((prev) =>
@@ -126,6 +121,14 @@ export default function TeamDivisionPage() {
     setSeries((prev) => ({ ...prev, teamsLocked: locked }));
   };
 
+  const handleSaveTeamName = async (e) => {
+    e.preventDefault();
+    if (!editingTeam || !teamNameDraft.trim()) return;
+    const updatedTeams = await renameTeamRequest(id, editingTeam, teamNameDraft.trim());
+    setTeams(updatedTeams);
+    setEditingTeam(null);
+  };
+
   if (loading || !series) {
     return (
       <MobilePage>
@@ -134,21 +137,22 @@ export default function TeamDivisionPage() {
     );
   }
 
+  const teamAObj = teams.find((t) => t.teamName === 'Team A');
+  const teamBObj = teams.find((t) => t.teamName === 'Team B');
+  const teamALabel = teamAObj?.displayName || 'Team A';
+  const teamBLabel = teamBObj?.displayName || 'Team B';
+
   const unassignedPlayers = participants
     .filter((p) => !p.assignedTeam && p.playerId && !vanishingMap[p.playerId._id])
     .map((p) => p.playerId);
 
-  const teamAPlayers = (teams.find((t) => t.teamName === 'Team A')?.players || []).filter(
-    (p) => !vanishingMap[p._id]
-  );
-  const teamBPlayers = (teams.find((t) => t.teamName === 'Team B')?.players || []).filter(
-    (p) => !vanishingMap[p._id]
-  );
+  const teamAPlayers = (teamAObj?.players || []).filter((p) => !vanishingMap[p._id]);
+  const teamBPlayers = (teamBObj?.players || []).filter((p) => !vanishingMap[p._id]);
 
   const tabs = [
     { id: 'Pool', label: `Pool (${unassignedPlayers.length})` },
-    { id: 'Team A', label: `Team A (${teamAPlayers.length})` },
-    { id: 'Team B', label: `Team B (${teamBPlayers.length})` },
+    { id: 'Team A', label: `${teamALabel} (${teamAPlayers.length})` },
+    { id: 'Team B', label: `${teamBLabel} (${teamBPlayers.length})` },
   ];
 
   const displayedPlayers =
@@ -186,18 +190,57 @@ export default function TeamDivisionPage() {
         )}
       </div>
 
-      {/* Auto-Load Active Players if Series has 0 Participants */}
-      {isAdmin && participants.length === 0 && !series.teamsLocked && (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={handleLoadActivePlayers}
-          className="w-full min-h-[46px] rounded-xl bg-red-600 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm"
-        >
-          <Users className="h-4 w-4" />
-          Load All Active Players into Pool
-        </button>
-      )}
+      {/* Editable Captain / Team Names */}
+      <div className="grid grid-cols-2 gap-2.5">
+        {[
+          { key: 'Team A', label: teamALabel, accent: 'text-[#102042]' },
+          { key: 'Team B', label: teamBLabel, accent: 'text-red-600' },
+        ].map((t) => (
+          <div
+            key={t.key}
+            className="rounded-2xl bg-white border border-slate-200 p-3 shadow-sm flex items-center justify-between gap-2"
+          >
+            {editingTeam === t.key ? (
+              <form onSubmit={handleSaveTeamName} className="flex items-center gap-1 w-full">
+                <input
+                  type="text"
+                  autoFocus
+                  value={teamNameDraft}
+                  onChange={(e) => setTeamNameDraft(e.target.value)}
+                  placeholder="Captain / Team name"
+                  className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-50 border border-slate-300 text-xs font-bold text-slate-900"
+                />
+                <button
+                  type="submit"
+                  className="h-7 w-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                </button>
+              </form>
+            ) : (
+              <>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold text-slate-400 uppercase">{t.key}</p>
+                  <p className={`text-xs font-extrabold truncate ${t.accent}`}>{t.label}</p>
+                </div>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingTeam(t.key);
+                      setTeamNameDraft(t.label);
+                    }}
+                    className="h-7 w-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0"
+                    aria-label={`Rename ${t.key}`}
+                  >
+                    <Edit3 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        ))}
+      </div>
 
       {/* Division Controls */}
       {isAdmin && participants.length >= 2 && !series.teamsLocked && (
@@ -232,7 +275,7 @@ export default function TeamDivisionPage() {
               key={t.id}
               type="button"
               onClick={() => setActiveTab(t.id)}
-              className="relative min-h-[42px] rounded-xl text-[11px] font-bold z-10 flex items-center justify-center"
+              className="relative min-h-[42px] rounded-xl text-[11px] font-bold z-10 flex items-center justify-center px-1"
             >
               {active && (
                 <motion.span
@@ -241,7 +284,7 @@ export default function TeamDivisionPage() {
                   className="absolute inset-0 rounded-xl bg-red-600 shadow-sm -z-10"
                 />
               )}
-              <span className={active ? 'text-white' : 'text-slate-600'}>{t.label}</span>
+              <span className={`truncate ${active ? 'text-white' : 'text-slate-600'}`}>{t.label}</span>
             </button>
           );
         })}
@@ -257,8 +300,8 @@ export default function TeamDivisionPage() {
             className="rounded-2xl bg-white border border-slate-200 p-6 text-center text-xs text-slate-500 shadow-sm"
           >
             {activeTab === 'Pool'
-              ? 'All players have been divided into Team A and Team B!'
-              : `No players assigned to ${activeTab} yet.`}
+              ? `All players have been divided into ${teamALabel} and ${teamBLabel}!`
+              : `No players assigned to ${activeTab === 'Team A' ? teamALabel : teamBLabel} yet.`}
           </motion.div>
         ) : (
           <div className="space-y-2">
@@ -282,16 +325,16 @@ export default function TeamDivisionPage() {
                     <button
                       type="button"
                       onClick={() => handleAssign(pl._id, 'Team A')}
-                      className="min-h-[36px] px-3 rounded-xl bg-[#102042] text-white text-[11px] font-bold active:scale-95"
+                      className="min-h-[36px] px-2.5 rounded-xl bg-[#102042] text-white text-[11px] font-bold active:scale-95 max-w-[92px] truncate"
                     >
-                      + Team A
+                      + {teamALabel}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleAssign(pl._id, 'Team B')}
-                      className="min-h-[36px] px-3 rounded-xl bg-red-600 text-white text-[11px] font-bold active:scale-95"
+                      className="min-h-[36px] px-2.5 rounded-xl bg-red-600 text-white text-[11px] font-bold active:scale-95 max-w-[92px] truncate"
                     >
-                      + Team B
+                      + {teamBLabel}
                     </button>
                   </div>
                 )}
@@ -306,7 +349,7 @@ export default function TeamDivisionPage() {
                       className="min-h-[36px] px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-800 flex items-center gap-1 active:scale-95"
                     >
                       <ArrowLeftRight className="h-3.5 w-3.5" />
-                      {activeTab === 'Team A' ? 'To B' : 'To A'}
+                      Swap
                     </button>
                     <button
                       type="button"

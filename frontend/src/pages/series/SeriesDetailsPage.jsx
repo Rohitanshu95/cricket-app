@@ -149,13 +149,17 @@ export default function SeriesDetailsPage() {
       {/* Team A vs Team B Summary */}
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-2xl bg-white border border-slate-200 p-3.5 shadow-sm">
-          <p className="text-[11px] text-emerald-700 font-bold">TEAM A</p>
+          <p className="text-[11px] text-[#102042] font-bold truncate">
+            {teamA?.displayName || 'TEAM A'}
+          </p>
           <p className="text-xl font-extrabold text-slate-900 mt-1">
             {teamA?.players?.length || 0} <span className="text-xs font-normal text-slate-500">players</span>
           </p>
         </div>
         <div className="rounded-2xl bg-white border border-slate-200 p-3.5 shadow-sm">
-          <p className="text-[11px] text-sky-700 font-bold">TEAM B</p>
+          <p className="text-[11px] text-red-600 font-bold truncate">
+            {teamB?.displayName || 'TEAM B'}
+          </p>
           <p className="text-xl font-extrabold text-slate-900 mt-1">
             {teamB?.players?.length || 0} <span className="text-xs font-normal text-slate-500">players</span>
           </p>
@@ -163,27 +167,13 @@ export default function SeriesDetailsPage() {
       </div>
 
       {/* Actions */}
-      <div className="grid grid-cols-2 gap-3">
-        {isAdmin && !series.teamsLocked && (
-          <button
-            type="button"
-            onClick={openParticipantPicker}
-            className="min-h-[46px] rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800 flex items-center justify-center gap-1.5 shadow-sm"
-          >
-            <Users className="h-4 w-4 text-emerald-700" />
-            Select Players ({participants.length})
-          </button>
-        )}
-        <Link
-          to={`/series/${id}/teams`}
-          className={`min-h-[46px] rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm ${
-            !isAdmin || series.teamsLocked ? 'col-span-2' : ''
-          }`}
-        >
-          <Shield className="h-4 w-4" />
-          Team Division
-        </Link>
-      </div>
+      <Link
+        to={`/series/${id}/teams`}
+        className="w-full min-h-[48px] rounded-xl bg-red-600 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm"
+      >
+        <Shield className="h-4 w-4" />
+        Divide &amp; Rename Teams
+      </Link>
 
       {/* Participating Squad Preview */}
       <section className="space-y-2">

@@ -45,11 +45,18 @@ export const createSeries = asyncHandler(async (req, res) => {
     createdBy: req.user?.sub || null,
   });
 
-  // Initialize empty Team A and Team B for the series
+  // Initialize Team A and Team B and auto-include all Active KSC players
   await Team.insertMany([
-    { seriesId: series._id, teamName: 'Team A', players: [] },
-    { seriesId: series._id, teamName: 'Team B', players: [] },
+    { seriesId: series._id, teamName: 'Team A', displayName: 'Team A', players: [] },
+    { seriesId: series._id, teamName: 'Team B', displayName: 'Team B', players: [] },
   ]);
+
+  const activePlayers = await Player.find({ status: 'Active' }).select('_id');
+  if (activePlayers.length > 0) {
+    await SeriesParticipant.insertMany(
+      activePlayers.map((p) => ({ seriesId: series._id, playerId: p._id }))
+    );
+  }
 
   res.status(201).json(new ApiResponse(201, { series }, 'Series created successfully'));
 });

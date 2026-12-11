@@ -46,3 +46,11 @@ export const toggleTeamLockRequest = async (seriesId, locked) => {
 export const deleteSeriesRequest = async (id) => {
   await apiClient.delete(`/series/${id}`);
 };
+
+export const renameTeamRequest = async (seriesId, teamName, displayName) => {
+  const { data } = await apiClient.patch(`/teams/${seriesId}/rename`, {
+    teamName,
+    displayName,
+  });
+  return data.data.teams;
+};
