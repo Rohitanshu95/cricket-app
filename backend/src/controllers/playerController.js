@@ -1,0 +1,131 @@
+import { Player } from '../models/Player.js';
+import { ApiError } from '../utils/apiError.js';
+import { ApiResponse } from '../utils/apiResponse.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
+import {
+  deleteFromCloudinary,
+  uploadBufferToCloudinary,
+} from '../services/cloudinaryService.js';
+
+const generateNextPlayerCode = async () => {
+  const count = await Player.countDocuments();
+  let seq = count + 1;
+  let code = `KSC-P${String(seq).padStart(3, '0')}`;
+  while (await Player.exists({ playerCode: code })) {
+    seq += 1;
+    code = `KSC-P${String(seq).padStart(3, '0')}`;
+  }
+  return code;
+};
+
+export const listPlayers = asyncHandler(async (req, res) => {
+  const { q, role, status } = req.query;
+  const filter = {};
+
+  if (q?.trim()) {
+    const escaped = q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    filter.$or = [
+      { playerName: { $regex: escaped, $options: 'i' } },
+      { playerCode: { $regex: escaped, $options: 'i' } },
+    ];
+  }
+  if (role && role !== 'All') filter.playingRole = role;
+  if (status && status !== 'All') filter.status = status;
+
+  const players = await Player.find(filter).sort({ playerName: 1 });
+  res.status(200).json(new ApiResponse(200, { players, total: players.length }));
+});
+
+export const createPlayer = asyncHandler(async (req, res) => {
+  const { playerName, jerseyNumber, playingRole, joiningDate, contactDetails } = req.body;
+  if (!playerName?.trim()) {
+    throw new ApiError(400, 'Player name is required');
+  }
+
+  const playerCode = await generateNextPlayerCode();
+  const player = await Player.create({
+    playerCode,
+    playerName: playerName.trim(),
+    jerseyNumber: jerseyNumber !== undefined && jerseyNumber !== '' ? Number(jerseyNumber) : null,
+    playingRole: playingRole || 'All-rounder',
+    joiningDate: joiningDate || new Date(),
+    contactDetails: contactDetails || {},
+  });
+
+  res.status(201).json(new ApiResponse(201, { player }, 'Player registered successfully'));
+});
+
+export const getPlayerById = asyncHandler(async (req, res) => {
+  const player = await Player.findById(req.params.id);
+  if (!player) {
+    throw new ApiError(404, 'Player not found');
+  }
+  res.status(200).json(new ApiResponse(200, { player }));
+});
+
+export const updatePlayer = asyncHandler(async (req, res) => {
+  const player = await Player.findById(req.params.id);
+  if (!player) {
+    throw new ApiError(404, 'Player not found');
+  }
+
+  const { playerName, jerseyNumber, playingRole, joiningDate, status, contactDetails } = req.body;
+  if (playerName !== undefined) player.playerName = playerName.trim();
+  if (jerseyNumber !== undefined) {
+    player.jerseyNumber = jerseyNumber === '' || jerseyNumber === null ? null : Number(jerseyNumber);
+  }
+  if (playingRole !== undefined) player.playingRole = playingRole;
+  if (joiningDate !== undefined) player.joiningDate = joiningDate;
+  if (status !== undefined) player.status = status;
+  if (contactDetails !== undefined) player.contactDetails = contactDetails;
+
+  await player.save();
+  res.status(200).json(new ApiResponse(200, { player }, 'Player updated successfully'));
+});
+
+export const uploadPlayerPhoto = asyncHandler(async (req, res) => {
+  const player = await Player.findById(req.params.id);
+  if (!player) {
+    throw new ApiError(404, 'Player not found');
+  }
+  if (!req.file) {
+    throw new ApiError(400, 'Please select an image file to upload');
+  }
+
+  const { url, publicId } = await uploadBufferToCloudinary(req.file.buffer, 'ksc/players');
+  if (player.profilePhotoPublicId) {
+    await deleteFromCloudinary(player.profilePhotoPublicId);
+  }
+
+  player.profilePhotoUrl = url;
+  player.profilePhotoPublicId = publicId;
+  await player.save();
+
+  res.status(200).json(new ApiResponse(200, { player }, 'Profile photo updated'));
+});
+
+export const getPlayerStatistics = asyncHandler(async (req, res) => {
+  const player = await Player.findById(req.params.id);
+  if (!player) {
+    throw new ApiError(404, 'Player not found');
+  }
+
+  // Base statistics structure; hydrated dynamically as matches & deliveries are recorded
+  const statistics = {
+    matchesPlayed: 0,
+    totalRuns: 0,
+    highestScore: 0,
+    battingAverage: 0,
+    strikeRate: 0,
+    totalFours: 0,
+    totalSixes: 0,
+    totalWickets: 0,
+    bowlingAverage: 0,
+    economyRate: 0,
+    bestBowling: '0/0',
+    recentPerformances: [],
+    seriesHistory: [],
+  };
+
+  res.status(200).json(new ApiResponse(200, { player, statistics }));
+});

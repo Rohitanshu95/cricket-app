@@ -1,0 +1,206 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { ArrowLeft, Camera, Edit3, Power } from 'lucide-react';
+import {
+  fetchPlayerStatistics,
+  updatePlayerRequest,
+  uploadPlayerPhotoRequest,
+} from '../../api/playerApi';
+import { useAuth } from '../../context/AuthContext';
+import {
+  MobilePage,
+  StaggerItem,
+  StaggerList,
+} from '../../components/common/MotionPrimitives';
+import PlayerFormSheet from '../../components/players/PlayerFormSheet';
+
+export default function PlayerProfilePage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { isAdmin } = useAuth();
+  const fileInputRef = useRef(null);
+
+  const [player, setPlayer] = useState(null);
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+
+  const loadProfile = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await fetchPlayerStatistics(id);
+      setPlayer(data.player);
+      setStats(data.statistics);
+    } finally {
+      setLoading(false);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    loadProfile();
+  }, [loadProfile]);
+
+  const handlePhotoSelect = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const updated = await uploadPlayerPhotoRequest(id, file);
+      setPlayer(updated);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleEditSubmit = async (payload) => {
+    const updated = await updatePlayerRequest(id, payload);
+    setPlayer(updated);
+  };
+
+  const handleToggleStatus = async () => {
+    if (!player) return;
+    const nextStatus = player.status === 'Active' ? 'Inactive' : 'Active';
+    const updated = await updatePlayerRequest(id, { status: nextStatus });
+    setPlayer(updated);
+  };
+
+  if (loading || !player) {
+    return (
+      <MobilePage>
+        <div className="h-44 rounded-2xl bg-slate-900/70 animate-pulse" />
+      </MobilePage>
+    );
+  }
+
+  const statTiles = [
+    { label: 'Matches', value: stats?.matchesPlayed ?? 0 },
+    { label: 'Total Runs', value: stats?.totalRuns ?? 0 },
+    { label: 'Highest Score', value: stats?.highestScore ?? 0 },
+    { label: 'Batting Avg', value: stats?.battingAverage ?? 0 },
+    { label: 'Strike Rate', value: stats?.strikeRate ?? 0 },
+    { label: 'Wickets', value: stats?.totalWickets ?? 0 },
+    { label: 'Bowling Avg', value: stats?.bowlingAverage ?? 0 },
+    { label: 'Economy', value: stats?.economyRate ?? 0 },
+  ];
+
+  return (
+    <MobilePage className="space-y-4">
+      <div className="flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="min-h-[40px] px-3 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-300 flex items-center gap-1.5"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back
+        </button>
+
+        {isAdmin && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleToggleStatus}
+              className={`min-h-[40px] px-3 rounded-xl border text-xs font-semibold flex items-center gap-1.5 ${
+                player.status === 'Active'
+                  ? 'bg-rose-500/10 text-rose-300 border-rose-500/30'
+                  : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+              }`}
+            >
+              <Power className="h-3.5 w-3.5" />
+              {player.status === 'Active' ? 'Deactivate' : 'Activate'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditOpen(true)}
+              className="min-h-[40px] px-3 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-white flex items-center gap-1.5"
+            >
+              <Edit3 className="h-3.5 w-3.5" />
+              Edit
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Player Hero Card */}
+      <motion.section
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="rounded-3xl bg-gradient-to-br from-ksc-slate via-slate-900 to-slate-950 border border-slate-700/70 p-4 flex items-center gap-4"
+      >
+        <div className="relative">
+          {player.profilePhotoUrl ? (
+            <img
+              src={player.profilePhotoUrl}
+              alt={player.playerName}
+              className="h-20 w-20 rounded-2xl object-cover border-2 border-emerald-500/40"
+            />
+          ) : (
+            <div className="h-20 w-20 rounded-2xl bg-slate-800 flex items-center justify-center text-xl font-black text-emerald-400">
+              {player.playerName.slice(0, 2).toUpperCase()}
+            </div>
+          )}
+
+          {isAdmin && (
+            <>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handlePhotoSelect}
+                className="hidden"
+              />
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={() => fileInputRef.current?.click()}
+                className="absolute -bottom-1.5 -right-1.5 h-8 w-8 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center shadow-lg"
+                aria-label="Upload profile photo"
+              >
+                <Camera className="h-4 w-4" />
+              </button>
+            </>
+          )}
+        </div>
+
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-extrabold text-white truncate">{player.playerName}</h2>
+            {player.jerseyNumber !== null && (
+              <span className="text-xs font-bold text-amber-400">#{player.jerseyNumber}</span>
+            )}
+          </div>
+          <p className="text-xs text-emerald-400 font-semibold mt-0.5">{player.playingRole}</p>
+          <div className="flex items-center gap-2 mt-2 text-[11px] text-slate-400">
+            <span>{player.playerCode}</span>
+            <span>•</span>
+            <span className={player.status === 'Active' ? 'text-emerald-400' : 'text-rose-400'}>
+              {player.status}
+            </span>
+          </div>
+        </div>
+      </motion.section>
+
+      {/* Career Stats Grid */}
+      <StaggerList className="grid grid-cols-2 gap-2.5">
+        {statTiles.map(({ label, value }) => (
+          <StaggerItem
+            key={label}
+            className="rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5"
+          >
+            <p className="text-[11px] text-slate-400">{label}</p>
+            <p className="text-xl font-extrabold text-white mt-1">{value}</p>
+          </StaggerItem>
+        ))}
+      </StaggerList>
+
+      <PlayerFormSheet
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        onSubmit={handleEditSubmit}
+        initialData={player}
+      />
+    </MobilePage>
+  );
+}
