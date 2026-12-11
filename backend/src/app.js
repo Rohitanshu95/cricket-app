@@ -10,6 +10,8 @@ import seriesRoutes from './routes/seriesRoutes.js';
 import teamRoutes from './routes/teamRoutes.js';
 import opponentRoutes from './routes/opponentRoutes.js';
 import matchRoutes from './routes/matchRoutes.js';
+import performanceRoutes from './routes/performanceRoutes.js';
+import leaderboardRoutes from './routes/leaderboardRoutes.js';
 
 const app = express();
 
@@ -41,6 +43,8 @@ app.use('/api/series', seriesRoutes);
 app.use('/api/teams', teamRoutes);
 app.use('/api/opponents', opponentRoutes);
 app.use('/api/matches', matchRoutes);
+app.use('/api/performance', performanceRoutes);
+app.use('/api/leaderboard', leaderboardRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

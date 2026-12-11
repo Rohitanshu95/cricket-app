@@ -15,8 +15,10 @@ import MatchCentrePage from './pages/matches/MatchCentrePage';
 import MatchDetailsPage from './pages/matches/MatchDetailsPage';
 import OpponentsPage from './pages/matches/OpponentsPage';
 import MatchScoringPage from './pages/scoring/MatchScoringPage';
+import LeaderboardPage from './pages/performance/LeaderboardPage';
+import TeamComparisonPage from './pages/performance/TeamComparisonPage';
 import { Link } from 'react-router-dom';
-import { ShieldAlert, Trophy } from 'lucide-react';
+import { BarChart3, ShieldAlert, Trophy } from 'lucide-react';
 import { MobilePage } from './components/common/MotionPrimitives';
 
 const PlaceholderPage = ({ title, subtitle }) => (
@@ -109,7 +111,17 @@ function AnimatedRoutes() {
           element={
             <ProtectedRoute>
               <MobileShell>
-                <PlaceholderPage title="Leaderboards" subtitle="Weekly, Monthly & All-Time rankings coming in Phase 7." />
+                <LeaderboardPage />
+              </MobileShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/team-comparison"
+          element={
+            <ProtectedRoute>
+              <MobileShell>
+                <TeamComparisonPage />
               </MobileShell>
             </ProtectedRoute>
           }
@@ -176,6 +188,20 @@ function AnimatedRoutes() {
                       <div>
                         <p className="text-sm font-bold text-white">External Opponents</p>
                         <p className="text-[11px] text-slate-400">Teams for Inbound &amp; Outbound matches</p>
+                      </div>
+                    </div>
+                  </Link>
+                  <Link
+                    to="/team-comparison"
+                    className="flex items-center justify-between rounded-2xl bg-slate-900/90 border border-slate-800 p-4 active:bg-slate-800/70"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                        <BarChart3 className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-bold text-white">Team A vs Team B</p>
+                        <p className="text-[11px] text-slate-400">Head-to-head internal comparison</p>
                       </div>
                     </div>
                   </Link>

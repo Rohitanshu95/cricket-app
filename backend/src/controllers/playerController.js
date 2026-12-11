@@ -1,4 +1,6 @@
 import { Player } from '../models/Player.js';
+import { SeriesParticipant } from '../models/SeriesParticipant.js';
+import { computeAggregatedPlayerStats } from '../services/statsCalculator.js';
 import { ApiError } from '../utils/apiError.js';
 import { ApiResponse } from '../utils/apiResponse.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -110,8 +112,16 @@ export const getPlayerStatistics = asyncHandler(async (req, res) => {
     throw new ApiError(404, 'Player not found');
   }
 
-  // Base statistics structure; hydrated dynamically as matches & deliveries are recorded
-  const statistics = {
+  const [allStats, participations] = await Promise.all([
+    computeAggregatedPlayerStats(),
+    SeriesParticipant.find({ playerId: player._id }).populate(
+      'seriesId',
+      'seriesName seriesCode status'
+    ),
+  ]);
+
+  const found = allStats.find((s) => s.playerId === player._id.toString());
+  const statistics = found || {
     matchesPlayed: 0,
     totalRuns: 0,
     highestScore: 0,
@@ -123,9 +133,13 @@ export const getPlayerStatistics = asyncHandler(async (req, res) => {
     bowlingAverage: 0,
     economyRate: 0,
     bestBowling: '0/0',
-    recentPerformances: [],
-    seriesHistory: [],
   };
+  statistics.seriesHistory = participations.map((p) => ({
+    seriesName: p.seriesId?.seriesName,
+    seriesCode: p.seriesId?.seriesCode,
+    status: p.seriesId?.status,
+    assignedTeam: p.assignedTeam,
+  }));
 
   res.status(200).json(new ApiResponse(200, { player, statistics }));
 });

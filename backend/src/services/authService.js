@@ -35,10 +35,10 @@ export const seedStaffAccounts = async () => {
 
     const username = rawUsername.trim().toLowerCase();
     const role = ROLE_KEY_MAP[username] || ROLES.ADMIN;
+    const passwordHash = await bcrypt.hash(rawPassword.trim(), 10);
     const existing = await User.findOne({ username });
 
     if (!existing) {
-      const passwordHash = await bcrypt.hash(rawPassword.trim(), 10);
       await User.create({
         username,
         displayName: role,
@@ -46,6 +46,10 @@ export const seedStaffAccounts = async () => {
         role,
         isActive: true,
       });
+    } else {
+      existing.passwordHash = passwordHash;
+      existing.role = role;
+      await existing.save();
     }
   }
 };
