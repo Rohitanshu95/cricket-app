@@ -1,5 +1,6 @@
 import { Player } from '../models/Player.js';
 import { SeriesParticipant } from '../models/SeriesParticipant.js';
+import { Team } from '../models/Team.js';
 import { computeAggregatedPlayerStats } from '../services/statsCalculator.js';
 import { ApiError } from '../utils/apiError.js';
 import { ApiResponse } from '../utils/apiResponse.js';
@@ -142,4 +143,20 @@ export const getPlayerStatistics = asyncHandler(async (req, res) => {
   }));
 
   res.status(200).json(new ApiResponse(200, { player, statistics }));
+});
+
+export const deletePlayer = asyncHandler(async (req, res) => {
+  const player = await Player.findById(req.params.id);
+  if (!player) throw new ApiError(404, 'Player not found');
+
+  if (player.profilePhotoPublicId) {
+    await deleteFromCloudinary(player.profilePhotoPublicId);
+  }
+  await Promise.all([
+    SeriesParticipant.deleteMany({ playerId: player._id }),
+    Team.updateMany({}, { $pull: { players: player._id } }),
+    Player.deleteOne({ _id: player._id }),
+  ]);
+
+  res.status(200).json(new ApiResponse(200, null, 'Player deleted'));
 });

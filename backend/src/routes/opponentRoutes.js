@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { ROLES } from '../constants/index.js';
 import {
   createOpponent,
+  deleteOpponent,
   listOpponents,
   updateOpponent,
   uploadOpponentLogo,
@@ -15,6 +16,7 @@ router.use(protect);
 router.get('/', listOpponents);
 router.post('/', authorize(ROLES.SUPER_ADMIN, ROLES.ADMIN), createOpponent);
 router.put('/:id', authorize(ROLES.SUPER_ADMIN, ROLES.ADMIN), updateOpponent);
+router.delete('/:id', authorize(ROLES.SUPER_ADMIN, ROLES.ADMIN), deleteOpponent);
 router.post(
   '/:id/logo',
   authorize(ROLES.SUPER_ADMIN, ROLES.ADMIN),

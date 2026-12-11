@@ -42,3 +42,7 @@ export const toggleTeamLockRequest = async (seriesId, locked) => {
   const { data } = await apiClient.patch(`/teams/${seriesId}/lock`, { locked });
   return data.data.teamsLocked;
 };
+
+export const deleteSeriesRequest = async (id) => {
+  await apiClient.delete(`/series/${id}`);
+};

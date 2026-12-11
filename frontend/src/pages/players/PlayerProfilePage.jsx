@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Camera, Edit3, Power } from 'lucide-react';
+import { ArrowLeft, Camera, Edit3, Power, Trash2 } from 'lucide-react';
 import {
+  deletePlayerRequest,
   fetchPlayerStatistics,
   updatePlayerRequest,
   uploadPlayerPhotoRequest,
@@ -66,6 +67,12 @@ export default function PlayerProfilePage() {
     setPlayer(updated);
   };
 
+  const handleDelete = async () => {
+    if (!window.confirm(`Delete ${player.playerName}? This cannot be undone.`)) return;
+    await deletePlayerRequest(id);
+    navigate('/players', { replace: true });
+  };
+
   if (loading || !player) {
     return (
       <MobilePage>
@@ -118,6 +125,14 @@ export default function PlayerProfilePage() {
             >
               <Edit3 className="h-3.5 w-3.5" />
               Edit
+            </button>
+            <button
+              type="button"
+              onClick={handleDelete}
+              aria-label="Delete player"
+              className="min-h-[40px] min-w-[40px] rounded-xl bg-red-600 text-white flex items-center justify-center shadow-sm"
+            >
+              <Trash2 className="h-4 w-4" />
             </button>
           </div>
         )}

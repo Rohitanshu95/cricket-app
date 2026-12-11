@@ -1,6 +1,6 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Home, Trophy, Radio, Users, Menu } from 'lucide-react';
+import { ArrowLeft, Home, Trophy, Radio, Users, Menu } from 'lucide-react';
 
 const navItems = [
   { to: '/dashboard', label: 'Home', icon: Home },
@@ -11,16 +11,31 @@ const navItems = [
 ];
 
 export default function MobileShell({ children }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const showBack = location.pathname !== '/dashboard';
+
   return (
     <div className="min-h-dvh bg-slate-950 flex justify-center">
       {/* Mobile-only app frame: Navy Header + Crimson Accent + Clean White Body */}
       <div className="relative w-full max-w-[430px] min-h-dvh bg-slate-50 shadow-2xl shadow-black/50 flex flex-col">
-        {/* Sticky Deep Navy Top Bar with Crimson Red Accent */}
+        {/* Sticky Deep Navy Top Bar with Global Back Button */}
         <header className="sticky top-0 z-30 bg-[#102042] text-white border-b-2 border-red-600 px-4 py-3 flex items-center justify-between shadow-md">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-red-600 flex items-center justify-center font-black text-white text-xs tracking-wider shadow-sm">
-              KSC
-            </div>
+            {showBack ? (
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                aria-label="Go back"
+                className="h-9 w-9 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white active:scale-95"
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </button>
+            ) : (
+              <div className="h-9 w-9 rounded-xl bg-red-600 flex items-center justify-center font-black text-white text-xs tracking-wider shadow-sm">
+                KSC
+              </div>
+            )}
             <div>
               <h1 className="text-sm font-bold tracking-tight text-white leading-none">
                 Kalinga Sports Corp
@@ -58,14 +73,12 @@ export default function MobileShell({ children }) {
                       />
                     )}
                     <Icon
-                      className={`relative z-10 h-5 w-5 mb-0.5 transition-transform ${
-                        isActive ? 'text-red-600 scale-105' : 'text-slate-400'
-                      }`}
+                      className={`relative z-10 h-5 w-5 mb-0.5 transition-transform ${isActive ? 'text-red-600 scale-105' : 'text-slate-400'
+                        }`}
                     />
                     <span
-                      className={`relative z-10 ${
-                        isActive ? 'text-red-700 font-bold' : 'text-slate-500'
-                      }`}
+                      className={`relative z-10 ${isActive ? 'text-red-700 font-bold' : 'text-slate-500'
+                        }`}
                     >
                       {label}
                     </span>

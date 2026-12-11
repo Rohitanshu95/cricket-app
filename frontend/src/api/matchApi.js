@@ -44,3 +44,12 @@ export const nextInningsRequest = async (id, payload = {}) => {
   const { data } = await apiClient.post(`/matches/${id}/innings/next`, payload);
   return data.data.scorecard;
 };
+
+export const undoLastDeliveryRequest = async (id) => {
+  const { data } = await apiClient.delete(`/matches/${id}/deliveries/last`);
+  return data.data.scorecard;
+};
+
+export const deleteMatchRequest = async (id) => {
+  await apiClient.delete(`/matches/${id}`);
+};

@@ -14,3 +14,7 @@ export const updateOpponentRequest = async (id, payload) => {
   const { data } = await apiClient.put(`/opponents/${id}`, payload);
   return data.data.opponent;
 };
+
+export const deleteOpponentRequest = async (id) => {
+  await apiClient.delete(`/opponents/${id}`);
+};

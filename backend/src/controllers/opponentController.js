@@ -80,3 +80,14 @@ export const uploadOpponentLogo = asyncHandler(async (req, res) => {
 
   res.status(200).json(new ApiResponse(200, { opponent }, 'Opponent logo updated'));
 });
+
+export const deleteOpponent = asyncHandler(async (req, res) => {
+  const opponent = await Opponent.findById(req.params.id);
+  if (!opponent) throw new ApiError(404, 'Opponent not found');
+
+  if (opponent.logoPublicId) {
+    await deleteFromCloudinary(opponent.logoPublicId);
+  }
+  await Opponent.deleteOne({ _id: opponent._id });
+  res.status(200).json(new ApiResponse(200, null, 'Opponent deleted'));
+});

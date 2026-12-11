@@ -31,13 +31,12 @@ const ensureActiveInnings = async (match) => {
   if (existing.length === 0) {
     const battingFirst = resolveBattingFirstTeam(match);
     const bowlingFirst = battingFirst === match.teamAName ? match.teamBName : match.teamAName;
-    const inn1 = await Innings.create({
+    return Innings.create({
       matchId: match._id,
       inningsNumber: 1,
       battingTeamName: battingFirst,
       bowlingTeamName: bowlingFirst,
     });
-    return inn1;
   }
 
   const active = existing.find((inn) => !inn.isCompleted);
@@ -45,13 +44,12 @@ const ensureActiveInnings = async (match) => {
 
   if (existing.length === 1) {
     const inn1 = existing[0];
-    const inn2 = await Innings.create({
+    return Innings.create({
       matchId: match._id,
       inningsNumber: 2,
       battingTeamName: inn1.bowlingTeamName,
       bowlingTeamName: inn1.battingTeamName,
     });
-    return inn2;
   }
 
   throw new ApiError(400, 'Both innings are already completed');
@@ -98,12 +96,30 @@ const recalculateInningsFromDeliveries = async (inningsId) => {
   );
 };
 
+const formatBallChip = (d) => {
+  if (d.isWicket) return d.totalRunsOnBall > 0 ? `${d.totalRunsOnBall}W` : 'W';
+  if (d.extraType === 'wide') return d.extraRuns > 1 ? `Wd+${d.extraRuns - 1}` : 'Wd';
+  if (d.extraType === 'no-ball') return d.runsOffBat > 0 ? `Nb+${d.runsOffBat}` : 'Nb';
+  if (d.extraType === 'bye') return `B${d.extraRuns}`;
+  if (d.extraType === 'leg-bye') return `Lb${d.extraRuns}`;
+  return String(d.runsOffBat);
+};
+
 const buildInningsCard = (innings, deliveries) => {
   const battingMap = new Map();
   const bowlingMap = new Map();
   const overRunsMap = new Map();
+  const oversTimelineMap = new Map();
+  const fallOfWickets = [];
+
+  let runningScore = 0;
+  let runningWickets = 0;
+  let runningLegalBalls = 0;
 
   for (const d of deliveries) {
+    runningScore += d.totalRunsOnBall;
+    if (d.isLegalDelivery) runningLegalBalls += 1;
+
     const batKey = d.batsmanId ? d.batsmanId.toString() : `ext:${d.batsmanName}`;
     if (!battingMap.has(batKey)) {
       battingMap.set(batKey, {
@@ -124,6 +140,16 @@ const buildInningsCard = (innings, deliveries) => {
     if (d.runsOffBat === 6) bat.sixes += 1;
 
     if (d.isWicket) {
+      runningWickets += 1;
+      const outName = d.dismissedPlayerName || d.batsmanName;
+      fallOfWickets.push({
+        wicketNumber: runningWickets,
+        score: runningScore,
+        overs: formatOvers(runningLegalBalls),
+        batsmanName: outName,
+        wicketType: d.wicketType || 'out',
+      });
+
       const outKey = d.dismissedPlayerId
         ? d.dismissedPlayerId.toString()
         : d.dismissedPlayerName
@@ -132,13 +158,13 @@ const buildInningsCard = (innings, deliveries) => {
       if (!battingMap.has(outKey)) {
         battingMap.set(outKey, {
           playerId: d.dismissedPlayerId,
-          name: d.dismissedPlayerName || d.batsmanName,
+          name: outName,
           runs: 0,
           balls: 0,
           fours: 0,
           sixes: 0,
           isOut: true,
-          dismissal: d.wicketType || 'out',
+          dismissal: `${d.wicketType || 'out'} (b ${d.bowlerName})`,
         });
       } else {
         const outBat = battingMap.get(outKey);
@@ -170,6 +196,27 @@ const buildInningsCard = (innings, deliveries) => {
     const ov = overRunsMap.get(overKey);
     if (d.isLegalDelivery) ov.legal += 1;
     ov.runs += bowlerRuns;
+
+    if (!oversTimelineMap.has(d.overNumber)) {
+      oversTimelineMap.set(d.overNumber, {
+        overNumber: d.overNumber + 1,
+        bowlerName: d.bowlerName,
+        runs: 0,
+        wickets: 0,
+        balls: [],
+      });
+    }
+    const tl = oversTimelineMap.get(d.overNumber);
+    tl.runs += d.totalRunsOnBall;
+    if (d.isWicket) tl.wickets += 1;
+    tl.balls.push({
+      _id: d._id,
+      label: formatBallChip(d),
+      isWicket: d.isWicket,
+      runsOffBat: d.runsOffBat,
+      extraType: d.extraType,
+      totalRunsOnBall: d.totalRunsOnBall,
+    });
   }
 
   for (const ov of overRunsMap.values()) {
@@ -192,6 +239,40 @@ const buildInningsCard = (innings, deliveries) => {
     };
   });
 
+  const oversSummary = [...oversTimelineMap.values()].sort(
+    (a, b) => b.overNumber - a.overNumber
+  );
+  const currentOverNumber = Math.floor(innings.legalBalls / 6) + 1;
+  const currentOverBalls =
+    oversTimelineMap.get(Math.floor(innings.legalBalls / 6))?.balls || [];
+
+  const commentary = [...deliveries]
+    .slice(-15)
+    .reverse()
+    .map((d) => ({
+      _id: d._id,
+      overBall: `${d.overNumber}.${d.ballInOver}`,
+      text: `${d.bowlerName} to ${d.batsmanName}, ${
+        d.isWicket
+          ? `OUT! (${d.wicketType || 'Wicket'})`
+          : d.runsOffBat === 6
+            ? 'SIX!'
+            : d.runsOffBat === 4
+              ? 'FOUR!'
+              : d.extraType !== 'none'
+                ? `${d.extraType.toUpperCase()} (${d.totalRunsOnBall} run${d.totalRunsOnBall === 1 ? '' : 's'})`
+                : `${d.runsOffBat} run${d.runsOffBat === 1 ? '' : 's'}`
+      }`,
+      badge: formatBallChip(d),
+      isWicket: d.isWicket,
+      runsOffBat: d.runsOffBat,
+    }));
+
+  const runRate =
+    innings.legalBalls > 0
+      ? Number((innings.totalRuns / (innings.legalBalls / 6)).toFixed(2))
+      : 0;
+
   return {
     _id: innings._id,
     inningsNumber: innings.inningsNumber,
@@ -201,10 +282,16 @@ const buildInningsCard = (innings, deliveries) => {
     wickets: innings.wickets,
     overs: formatOvers(innings.legalBalls),
     legalBalls: innings.legalBalls,
+    runRate,
     extras: innings.extras,
     isCompleted: innings.isCompleted,
     batting,
     bowling,
+    fallOfWickets,
+    oversSummary,
+    currentOverNumber,
+    currentOverBalls,
+    commentary,
     recentBalls: deliveries.slice(-12),
   };
 };
@@ -306,7 +393,7 @@ export const recordDelivery = async (matchId, payload, user) => {
     extraType === 'wide' || extraType === 'no-ball'
       ? Math.max(1, Number(extraRuns) || 1)
       : extraType === 'bye' || extraType === 'leg-bye'
-        ? Math.max(0, Number(extraRuns) || 0)
+        ? Math.max(1, Number(extraRuns) || 1)
         : 0;
 
   const totalRunsOnBall = Number(runsOffBat) + computedExtraRuns;
@@ -345,6 +432,53 @@ export const recordDelivery = async (matchId, payload, user) => {
   const scorecard = await getMatchScorecard(matchId);
   emitScoreUpdate(matchId, { scorecard, lastDelivery: delivery });
   return { delivery, scorecard };
+};
+
+export const undoLastDelivery = async (matchId, user) => {
+  const match = await Match.findById(matchId);
+  if (!match) throw new ApiError(404, 'Match not found');
+
+  const lastDelivery = await Delivery.findOne({ matchId }).sort({ createdAt: -1 });
+  if (!lastDelivery) {
+    throw new ApiError(404, 'No deliveries to undo');
+  }
+
+  await AuditLog.create({
+    entityType: 'Delivery',
+    entityId: lastDelivery._id,
+    matchId,
+    action: 'UNDO_DELIVERY',
+    originalValue: {
+      batsmanName: lastDelivery.batsmanName,
+      bowlerName: lastDelivery.bowlerName,
+      runsOffBat: lastDelivery.runsOffBat,
+      extraType: lastDelivery.extraType,
+      isWicket: lastDelivery.isWicket,
+    },
+    updatedValue: { deleted: true },
+    modifiedBy: {
+      userId: user?.sub || '',
+      displayName: user?.displayName || 'Scorer',
+      role: user?.role || '',
+    },
+    reason: '1-tap Undo last ball',
+  });
+
+  await Delivery.deleteOne({ _id: lastDelivery._id });
+  const inn = await recalculateInningsFromDeliveries(lastDelivery.inningsId);
+  if (inn && inn.isCompleted) {
+    inn.isCompleted = false;
+    await inn.save();
+  }
+  if (match.status === MATCH_STATUS.COMPLETED) {
+    match.status = MATCH_STATUS.LIVE;
+    match.result = { winner: '', summary: '', playerOfMatchId: null };
+    await match.save();
+  }
+
+  const scorecard = await getMatchScorecard(matchId);
+  emitScoreUpdate(matchId, { scorecard, undo: true });
+  return scorecard;
 };
 
 export const correctDelivery = async (matchId, deliveryId, updates, reason, user) => {

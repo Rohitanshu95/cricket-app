@@ -3,6 +3,7 @@ import {
   correctDelivery,
   getMatchScorecard,
   recordDelivery,
+  undoLastDelivery,
 } from '../services/scoringEngine.js';
 import { ApiResponse } from '../utils/apiResponse.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -32,4 +33,9 @@ export const nextInnings = asyncHandler(async (req, res) => {
 export const fetchScorecard = asyncHandler(async (req, res) => {
   const scorecard = await getMatchScorecard(req.params.id);
   res.status(200).json(new ApiResponse(200, { scorecard }));
+});
+
+export const deleteLastDelivery = asyncHandler(async (req, res) => {
+  const scorecard = await undoLastDelivery(req.params.id, req.user);
+  res.status(200).json(new ApiResponse(200, { scorecard }, 'Last delivery undone'));
 });

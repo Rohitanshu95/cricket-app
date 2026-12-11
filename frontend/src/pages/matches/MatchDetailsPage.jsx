@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, Calendar, MapPin, Play, Radio, X } from 'lucide-react';
-import { fetchMatchById, startMatchRequest } from '../../api/matchApi';
+import { ArrowLeft, Calendar, MapPin, Play, Radio, Trash2, X } from 'lucide-react';
+import { deleteMatchRequest, fetchMatchById, startMatchRequest } from '../../api/matchApi';
 import { useAuth } from '../../context/AuthContext';
 import { LivePulseBadge, MobilePage } from '../../components/common/MotionPrimitives';
 
@@ -45,6 +45,12 @@ export default function MatchDetailsPage() {
     }
   };
 
+  const handleDeleteMatch = async () => {
+    if (!window.confirm('Delete this match and all its ball-by-ball records?')) return;
+    await deleteMatchRequest(id);
+    navigate('/matches', { replace: true });
+  };
+
   if (loading || !match) {
     return (
       <MobilePage>
@@ -65,13 +71,25 @@ export default function MatchDetailsPage() {
           Matches
         </button>
 
-        {match.status === 'Live' ? (
-          <LivePulseBadge />
-        ) : (
-          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-            {match.status}
-          </span>
-        )}
+        <div className="flex items-center gap-2">
+          {match.status === 'Live' ? (
+            <LivePulseBadge />
+          ) : (
+            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+              {match.status}
+            </span>
+          )}
+          {isScorer && (
+            <button
+              type="button"
+              onClick={handleDeleteMatch}
+              aria-label="Delete match"
+              className="min-h-[38px] min-w-[38px] rounded-xl bg-red-600 text-white flex items-center justify-center shadow-sm"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Match Header */}

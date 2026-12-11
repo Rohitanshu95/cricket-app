@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, Check, Lock, Shield, Users, X } from 'lucide-react';
+import { ArrowLeft, Check, Lock, Shield, Trash2, Users, X } from 'lucide-react';
 import { fetchPlayers } from '../../api/playerApi';
 import {
+  deleteSeriesRequest,
   fetchSeriesDetails,
   setSeriesParticipantsRequest,
   updateSeriesRequest,
@@ -74,6 +75,12 @@ export default function SeriesDetailsPage() {
     setSeries(updated);
   };
 
+  const handleDeleteSeries = async () => {
+    if (!window.confirm(`Delete series "${series.seriesName}"?`)) return;
+    await deleteSeriesRequest(id);
+    navigate('/series', { replace: true });
+  };
+
   if (loading || !series) {
     return (
       <MobilePage>
@@ -98,16 +105,26 @@ export default function SeriesDetailsPage() {
         </button>
 
         {isAdmin && (
-          <select
-            value={series.status}
-            onChange={(e) => handleStatusChange(e.target.value)}
-            className="min-h-[40px] px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-emerald-700 shadow-sm"
-          >
-            <option value="Upcoming">Upcoming</option>
-            <option value="Active">Active</option>
-            <option value="Completed">Completed</option>
-            <option value="Cancelled">Cancelled</option>
-          </select>
+          <div className="flex items-center gap-2">
+            <select
+              value={series.status}
+              onChange={(e) => handleStatusChange(e.target.value)}
+              className="min-h-[40px] px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-emerald-700 shadow-sm"
+            >
+              <option value="Upcoming">Upcoming</option>
+              <option value="Active">Active</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <button
+              type="button"
+              onClick={handleDeleteSeries}
+              aria-label="Delete series"
+              className="min-h-[40px] min-w-[40px] rounded-xl bg-red-600 text-white flex items-center justify-center shadow-sm"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </div>
         )}
       </div>
 

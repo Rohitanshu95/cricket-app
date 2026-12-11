@@ -1,4 +1,7 @@
 import { MATCH_STATUS, MATCH_TYPES } from '../constants/index.js';
+import { AuditLog } from '../models/AuditLog.js';
+import { Delivery } from '../models/Delivery.js';
+import { Innings } from '../models/Innings.js';
 import { Match } from '../models/Match.js';
 import { Opponent } from '../models/Opponent.js';
 import { Team } from '../models/Team.js';
@@ -152,4 +155,18 @@ export const startMatch = asyncHandler(async (req, res) => {
   await match.save();
 
   res.status(200).json(new ApiResponse(200, { match }, 'Match is now Live'));
+});
+
+export const deleteMatch = asyncHandler(async (req, res) => {
+  const match = await Match.findById(req.params.id);
+  if (!match) throw new ApiError(404, 'Match not found');
+
+  await Promise.all([
+    Delivery.deleteMany({ matchId: match._id }),
+    Innings.deleteMany({ matchId: match._id }),
+    AuditLog.deleteMany({ matchId: match._id }),
+    Match.deleteOne({ _id: match._id }),
+  ]);
+
+  res.status(200).json(new ApiResponse(200, null, 'Match deleted'));
 });

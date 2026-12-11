@@ -124,3 +124,16 @@ export const setSeriesParticipants = asyncHandler(async (req, res) => {
   const participants = await SeriesParticipant.find({ seriesId: series._id }).populate('playerId');
   res.status(200).json(new ApiResponse(200, { participants }, 'Participants updated'));
 });
+
+export const deleteSeries = asyncHandler(async (req, res) => {
+  const series = await Series.findById(req.params.id);
+  if (!series) throw new ApiError(404, 'Series not found');
+
+  await Promise.all([
+    SeriesParticipant.deleteMany({ seriesId: series._id }),
+    Team.deleteMany({ seriesId: series._id }),
+    Series.deleteOne({ _id: series._id }),
+  ]);
+
+  res.status(200).json(new ApiResponse(200, null, 'Series deleted'));
+});

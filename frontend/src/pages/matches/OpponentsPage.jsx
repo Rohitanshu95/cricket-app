@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { MapPin, Plus, Search, ShieldAlert, X } from 'lucide-react';
-import { createOpponentRequest, fetchOpponents } from '../../api/opponentApi';
+import { MapPin, Plus, Search, ShieldAlert, Trash2, X } from 'lucide-react';
+import {
+  createOpponentRequest,
+  deleteOpponentRequest,
+  fetchOpponents,
+} from '../../api/opponentApi';
 import { useAuth } from '../../context/AuthContext';
 import {
   MobilePage,
@@ -49,6 +53,12 @@ export default function OpponentsPage() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleDelete = async (opp) => {
+    if (!window.confirm(`Delete opponent "${opp.teamName}"?`)) return;
+    await deleteOpponentRequest(opp._id);
+    setOpponents((prev) => prev.filter((o) => o._id !== opp._id));
   };
 
   return (
@@ -108,6 +118,16 @@ export default function OpponentsPage() {
                   {[opp.homeGround, opp.location].filter(Boolean).join(' • ') || opp.opponentCode}
                 </p>
               </div>
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => handleDelete(opp)}
+                  aria-label="Delete opponent"
+                  className="min-h-[36px] min-w-[36px] rounded-xl bg-red-50 text-red-600 flex items-center justify-center"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              )}
             </StaggerItem>
           ))}
         </StaggerList>

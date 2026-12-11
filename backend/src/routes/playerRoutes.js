@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { ROLES } from '../constants/index.js';
 import {
   createPlayer,
+  deletePlayer,
   getPlayerById,
   getPlayerStatistics,
   listPlayers,
@@ -19,6 +20,7 @@ router.get('/', listPlayers);
 router.post('/', authorize(ROLES.SUPER_ADMIN, ROLES.ADMIN), createPlayer);
 router.get('/:id', getPlayerById);
 router.put('/:id', authorize(ROLES.SUPER_ADMIN, ROLES.ADMIN), updatePlayer);
+router.delete('/:id', authorize(ROLES.SUPER_ADMIN, ROLES.ADMIN), deletePlayer);
 router.post(
   '/:id/photo',
   authorize(ROLES.SUPER_ADMIN, ROLES.ADMIN),

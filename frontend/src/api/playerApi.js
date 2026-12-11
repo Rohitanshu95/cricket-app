@@ -28,3 +28,7 @@ export const fetchPlayerStatistics = async (id) => {
   const { data } = await apiClient.get(`/players/${id}/statistics`);
   return data.data;
 };
+
+export const deletePlayerRequest = async (id) => {
+  await apiClient.delete(`/players/${id}`);
+};
